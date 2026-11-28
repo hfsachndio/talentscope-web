@@ -18,7 +18,7 @@ export function scoreTone(score: number | null | undefined) {
   if (score == null) return "text-muted-foreground"
   if (score >= 80) return "text-success"
   if (score >= 65) return "text-brand"
-  if (score >= 45) return "text-[color-mix(in_oklch,var(--warning)_80%,var(--foreground))]"
+  if (score >= 40) return "text-[color-mix(in_oklch,var(--warning)_80%,var(--foreground))]"
   return "text-danger"
 }
 
@@ -26,7 +26,7 @@ export function scoreStroke(score: number | null | undefined) {
   if (score == null) return "var(--muted-foreground)"
   if (score >= 80) return "var(--success)"
   if (score >= 65) return "var(--brand)"
-  if (score >= 45) return "var(--warning)"
+  if (score >= 40) return "var(--warning)"
   return "var(--danger)"
 }
 
