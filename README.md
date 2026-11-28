@@ -27,7 +27,7 @@ outreach that waits for your approval.
 4. Click a candidate → scorecard with **verbatim CV evidence**, red flags, timeline, and the
    **fairness receipt** (toggle the blind CV the AI actually scored).
 5. **Draft invite** → the agent pauses; **approve or edit** the email in the console; the run resumes.
-6. Try **Ask the pool**, **Compare**, **Pipeline** (drag & drop) and the **Shortlist report** (PDF/CSV).
+6. Open **Shortlist** and swipe through the candidate cards (→ shortlist, ← reject, Z undo), try **Ask the agent**, and open the **Shortlist report** (PDF/CSV).
 7. **Admin** (read-only for reviewers): health charts, run explorer with replayable traces, and
    **Run eval suite**.
 
@@ -37,11 +37,15 @@ outreach that waits for your approval.
 * **Auth** — Supabase anonymous sign-in for instant guests; email accounts; guests can upgrade
   in place without losing work. Session refresh and route protection in `src/proxy.ts`
   (Next 16's replacement for middleware).
-* **3-pane workspace** — roles sidebar · candidates/pipeline/compare/ask/rubric/activity · live
+* **3-pane workspace** — roles sidebar · candidates / shortlist (swipe deck) / ask the agent / rubric · live
   **agent console** (dark in both themes) showing plan, nested sub-agent/tool trace with args and
   results, streamed answer, approval card and per-run usage.
+* **Swipe deck** — one card per screened candidate: match score, total and relevant experience,
+  notice period, non-negotiables (knockout checks + must-have evidence), strengths, gaps and flags.
+  Drag, arrow keys or buttons to shortlist / reject, with undo.
+* **First-run guide** — a spotlight tour of the workspace on the first visit, reopenable from `?`.
 * **Admin** — health dashboard (Recharts), run explorer + trace replay, eval suite, model & prompt
-  settings, usage limits, users, audit log.
+  settings, usage limits, audit log.
 * **Light & dark** themes, responsive down to mobile (console becomes a sheet).
 
 ## How it's built
@@ -52,10 +56,10 @@ src/
     page.tsx              landing
     login/ auth/callback/ auth
     app/                  workspace: overview, roles/[id], roles/[id]/report, roles/new, memory
-    admin/                health, runs, runs/[id], evals, settings, users, audit
+    admin/                health, runs, runs/[id], evals, settings, audit
   components/
     agent/                agent console, approval card, safe markdown renderer
-    role/                 candidate table & sheet, pipeline board, compare, ask, rubric editor, uploads
+    role/                 candidate table & sheet, swipe deck, ask, rubric editor, uploads, report
     admin/ app/ brand/    shells, nav, stat tiles, logo, theme
     ui/                   shadcn/ui (new-york) primitives
   hooks/use-agent-run.tsx SSE event reducer → console view model, chat, approvals, replay
