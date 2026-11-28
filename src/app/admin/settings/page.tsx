@@ -50,7 +50,7 @@ export default function SettingsPage() {
           <div className="space-y-2">
             <div className="flex justify-between text-sm"><Label>Temperature</Label><span className="font-mono">{form.temperature.toFixed(2)}</span></div>
             <Slider disabled={ro} min={0} max={1} step={0.05} value={[form.temperature]} onValueChange={([v]) => setForm({ ...form, temperature: v })} />
-            <p className="text-xs text-muted-foreground">Low temperatures keep scoring consistent between runs.</p>
+            <p className="text-xs text-muted-foreground">Applies to the agent’s writing (plans, summaries, emails). Blind scoring and CV extraction always run at 0 so the same CV gets the same score.</p>
           </div>
         </CardContent>
       </Card>
