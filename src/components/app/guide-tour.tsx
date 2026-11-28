@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 export interface TourStep { target?: string; title: string; body: string }
 
 export const WORKSPACE_TOUR: TourStep[] = [
-  { title: "Welcome to TalentScope 👋", body: "An AI agent that screens CVs for any job. It never sees names or demographics, and it quotes the CV for every score. Here's a 30-second tour." },
+  { title: "Welcome to TalentScope 👋", body: "An AI agent that screens CVs for any job. It never sees names or demographics, and it quotes the CV for every score. Here's a 30 second tour." },
   { target: "primary", title: "Your next step, always here", body: "This button walks you through the flow: build the rubric → upload CVs → screen → review the cards." },
   { target: "tab-rubric", title: "Rubric & rules", body: "Weighted criteria the AI scores against, plus hard requirements (years, skills, notice, languages) checked by code. Edit anything." },
   { target: "tab-candidates", title: "Candidates", body: "Every CV ranked by match score. Click a row to see the full scorecard, with a quote from the CV for every score." },

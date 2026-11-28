@@ -36,7 +36,7 @@ export default function MemoryPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base"><BrainIcon className="size-4 text-brand" />Add a preference</CardTitle>
-            <CardDescription>The agent can also save these itself when you say something like “remember that…” in chat. Preferences shape summaries and shortlisting but never override evidence or fair-hiring rules.</CardDescription>
+            <CardDescription>The agent can also save these itself when you say something like “remember that…” in chat. Preferences shape summaries and shortlisting but never override evidence or fair hiring rules.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <form onSubmit={(e) => { e.preventDefault(); add(draft) }} className="flex gap-2">

@@ -34,7 +34,7 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto grid max-w-5xl gap-6 p-6 lg:grid-cols-2">
-      {ro && <div className="flex items-center gap-2 rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground lg:col-span-2"><LockIcon className="size-4" />Read-only: only admins can change models, prompts and limits.</div>}
+      {ro && <div className="flex items-center gap-2 rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground lg:col-span-2"><LockIcon className="size-4" />Read only: only admins can change models, prompts and limits.</div>}
       <Card>
         <CardHeader><CardTitle className="text-base">Models</CardTitle><CardDescription>The orchestrator uses the main model; high volume structured work and automatic overload fallback use the fast model.</CardDescription></CardHeader>
         <CardContent className="space-y-4">
