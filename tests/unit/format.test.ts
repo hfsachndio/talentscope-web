@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { compact, initials, ms, scoreTone, usd } from "@/lib/format"
+import { compact, initials, knockoutReason, ms, scoreTone, usd } from "@/lib/format"
 
 describe("format helpers", () => {
   it("formats durations, money and counts", () => {
@@ -18,4 +18,9 @@ describe("format helpers", () => {
     expect(scoreTone(null)).toBe("text-muted-foreground")
   })
   it("builds initials", () => expect(initials("Ayesha Rahman")).toBe("AR"))
+  it("humanises knockout reasons", () => {
+    expect(knockoutReason("max_notice_weeks: notice 12 wks vs max 6")).toBe("Notice period: 12 wks vs max 6")
+    expect(knockoutReason("min_years: 1 yrs vs required 2")).toBe("Experience: 1 yrs vs required 2")
+    expect(knockoutReason("something else")).toBe("something else")
+  })
 })

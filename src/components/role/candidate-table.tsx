@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { db } from "@/lib/data"
 import { years } from "@/lib/deck"
-import { STAGES } from "@/lib/format"
+import { STAGES, knockoutReason } from "@/lib/format"
 import type { Candidate, RedFlag, Scorecard, Stage } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -17,7 +17,7 @@ export function KnockoutBadge({ c }: { c: Candidate }) {
     return (
       <Tooltip><TooltipTrigger asChild>
         <Badge variant="outline" className="gap-1 border-danger/30 bg-danger/10 text-danger"><BanIcon className="size-3" />Knocked out</Badge>
-      </TooltipTrigger><TooltipContent className="max-w-64">{c.knockout_reasons.join(" · ")}</TooltipContent></Tooltip>
+      </TooltipTrigger><TooltipContent className="max-w-64">{c.knockout_reasons.map(knockoutReason).join(" · ")}</TooltipContent></Tooltip>
     )
   }
   if (c.knockout_passed === true) return <Badge variant="outline" className="gap-1 text-success"><CheckIcon className="size-3" />Passed</Badge>

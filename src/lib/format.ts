@@ -61,3 +61,15 @@ export function initials(name: string) {
 export const KIND_LABEL: Record<string, string> = {
   must: "Must-have", nice: "Nice-to-have", red_flag: "Red flag",
 }
+
+const RULES: Record<string, string> = {
+  min_years: "Experience", required_skills: "Skills", max_notice_weeks: "Notice period",
+  work_authorization: "Work authorisation", languages: "Languages",
+}
+
+/** "max_notice_weeks: notice 12 wks vs max 6" → "Notice period: 12 wks vs max 6" */
+export function knockoutReason(reason: string): string {
+  const [rule, ...rest] = reason.split(":")
+  const detail = rest.join(":").trim().replace(/^notice /, "")
+  return RULES[rule.trim()] ? `${RULES[rule.trim()]}: ${detail}` : reason
+}

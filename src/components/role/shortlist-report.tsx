@@ -6,7 +6,7 @@ import { RecBadge } from "@/components/app/score"
 import { LogoMark } from "@/components/brand/logo"
 import { Button } from "@/components/ui/button"
 import { useCandidates, useJob, useJobFlags, useRubric, useScorecards } from "@/lib/data"
-import { KIND_LABEL, REC, STAGES } from "@/lib/format"
+import { KIND_LABEL, REC, STAGES, knockoutReason } from "@/lib/format"
 
 export function ShortlistReport({ jobId }: { jobId: string }) {
   const { data: job } = useJob(jobId)
@@ -24,7 +24,7 @@ export function ShortlistReport({ jobId }: { jobId: string }) {
     const rows = ranked.map((c, i) => {
       const sc = scorecards?.get(c.id)
       return [c.score != null ? i + 1 : "", c.display_name, c.email ?? "", c.score ?? "", c.recommendation ? REC[c.recommendation].label : "",
-              c.stage, c.knockout_passed === false ? `failed: ${c.knockout_reasons.join("; ")}` : c.knockout_passed ? "passed" : "",
+              c.stage, c.knockout_passed === false ? `failed: ${c.knockout_reasons.map(knockoutReason).join("; ")}` : c.knockout_passed ? "passed" : "",
               ...crit.map((cr) => sc?.criteria.find((x) => x.criterion_id === cr.id)?.score ?? ""), c.summary ?? ""]
     })
     const body = [head, ...rows].map((r) => r.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("\n")
@@ -61,17 +61,17 @@ export function ShortlistReport({ jobId }: { jobId: string }) {
         <section className="py-6">
           <h2 className="mb-3 font-semibold">Ranking</h2>
           <table className="w-full text-sm">
-            <thead><tr className="border-b text-left text-muted-foreground"><th className="py-2 pr-2">#</th><th>Candidate</th><th>Score</th><th>Verdict</th><th>Stage</th><th>Notes</th></tr></thead>
+            <thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="w-8 py-2 pr-2">#</th><th className="w-36 pr-3">Candidate</th><th className="w-14 pr-3 text-center">Score</th><th className="w-28 pr-3">Verdict</th><th className="w-24 pr-3">Stage</th><th>Notes</th></tr></thead>
             <tbody>
               {ranked.map((c, i) => (
                 <tr key={c.id} className="border-b align-top last:border-0">
                   <td className="py-2.5 pr-2 font-mono text-xs">{c.score != null ? i + 1 : "—"}</td>
-                  <td className="py-2.5 font-medium">{c.display_name}</td>
-                  <td className="py-2.5 font-mono">{c.score != null ? Math.round(c.score) : "—"}</td>
-                  <td className="py-2.5"><RecBadge rec={c.recommendation} /></td>
-                  <td className="py-2.5">{STAGES.find((s) => s.id === c.stage)?.label}</td>
+                  <td className="py-2.5 pr-3 font-medium">{c.display_name}</td>
+                  <td className="py-2.5 pr-3 text-center font-mono">{c.score != null ? Math.round(c.score) : "—"}</td>
+                  <td className="py-2.5 pr-3"><RecBadge rec={c.recommendation} /></td>
+                  <td className="py-2.5 pr-3">{STAGES.find((s) => s.id === c.stage)?.label}</td>
                   <td className="py-2.5 text-xs text-muted-foreground">
-                    {c.knockout_passed === false ? `Knocked out: ${c.knockout_reasons.join("; ")}` : c.summary}
+                    {c.knockout_passed === false ? `Knocked out — ${c.knockout_reasons.map(knockoutReason).join("; ")}` : c.summary}
                     {(flags?.get(c.id)?.length ?? 0) > 0 && <div className="mt-1 text-danger">⚑ {Array.from(new Set(flags!.get(c.id)!.map((f) => f.kind.replaceAll("_", " ")))).join(", ")}</div>}
                   </td>
                 </tr>

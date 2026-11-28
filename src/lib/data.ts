@@ -23,9 +23,11 @@ export function useUser() {
   }, { revalidateOnFocus: false })
 }
 
+export type JobSummary = Job & { candidates: Pick<Candidate, "stage" | "score" | "knockout_passed">[] }
+
 export function useJobs() {
-  return useSWR("jobs", () => unwrap<(Job & { candidates: { count: number }[] })[]>(
-    sb().from("jobs").select("*, candidates(count)").order("created_at", { ascending: false })))
+  return useSWR("jobs", () => unwrap<JobSummary[]>(
+    sb().from("jobs").select("*, candidates(stage, score, knockout_passed)").order("created_at", { ascending: false })))
 }
 
 export function useJob(id: string) {
@@ -113,6 +115,7 @@ export const db = {
       await unwrap(sb().from("candidates").update({ stage, updated_at: new Date().toISOString() }).eq("id", id).select("id"))
     } finally {
       await globalMutate(key)
+      void globalMutate("jobs")
     }
   },
   async saveRubric(jobId: string, criteria: Rubric["criteria"], currentVersion: number) {

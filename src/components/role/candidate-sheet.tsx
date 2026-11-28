@@ -17,7 +17,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Skeleton } from "@/components/ui/skeleton"
 import { useAgentRun, useRefreshOnAgent } from "@/hooks/use-agent-run"
 import { db, useCandidate, useCandidateDetail } from "@/lib/data"
-import { KIND_LABEL, STAGES, ago } from "@/lib/format"
+import { KIND_LABEL, STAGES, ago, knockoutReason } from "@/lib/format"
 import type { Rubric, Scorecard, Stage } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -82,7 +82,7 @@ export function CandidateSheet({ id, onClose, rubric, scorecard }:
                 <Block title="Knockout result">
                   <div className="rounded-lg border border-danger/30 bg-danger/8 p-3 text-sm">
                     <div className="mb-1 font-medium text-danger">Failed hard requirements — not scored</div>
-                    <ul className="list-inside list-disc text-muted-foreground">{c.knockout_reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+                    <ul className="list-inside list-disc text-muted-foreground">{c.knockout_reasons.map((r) => <li key={r}>{knockoutReason(r)}</li>)}</ul>
                   </div>
                 </Block>
               )}

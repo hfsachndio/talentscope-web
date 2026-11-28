@@ -44,7 +44,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
                 <span className="truncate">{j.title}</span>
                 <span className="ml-auto flex items-center gap-1">
                   {j.is_sample && <Badge variant="outline" className="h-4 px-1 text-[9px]">sample</Badge>}
-                  <span className="font-mono text-[11px] tabular-nums">{j.candidates?.[0]?.count ?? 0}</span>
+                  <span className="font-mono text-[11px] tabular-nums">{j.candidates?.length ?? 0}</span>
                 </span>
               </Link>
             )
