@@ -83,7 +83,7 @@ export function SwipeDeck({ job, candidates, scorecards, flags, rubric, onOpen, 
   }, [top, history.length, decide, undo, onOpen])
 
   return (
-    <div ref={root} tabIndex={-1} className="mx-auto grid max-w-5xl gap-6 outline-none lg:grid-cols-[minmax(0,1fr)_260px]">
+    <div ref={root} tabIndex={-1} data-testid="swipe-deck" className="mx-auto grid max-w-5xl gap-6 outline-none lg:grid-cols-[minmax(0,1fr)_260px]">
       <div className="flex flex-col items-center">
         <div className="mb-3 flex w-full max-w-[460px] items-center justify-between text-xs text-muted-foreground">
           <span>{deck.length ? `${deck.length} to review` : "Queue empty"}</span>

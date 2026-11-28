@@ -7,6 +7,7 @@ import { expect, type Page, test } from "@playwright/test"
  */
 test.skip(process.env.RUN_LIVE_AGENT !== "1", "live agent runs are opt-in")
 test.setTimeout(420_000)
+test.describe.configure({ mode: "serial" })   // one live run at a time: free-tier per-minute limits
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem("ts:tour:workspace-v1", "done")) })
 
 async function rubricText(page: Page) {
@@ -45,6 +46,7 @@ test("ICU nurse: rubric in clinical vocabulary → blind screening → evidence-
   const card = page.getByTestId("swipe-card")
   await expect(card).toContainText("Grace Okonkwo")
   await expect(card).toContainText("Non-negotiables")
+  await expect(page.getByTestId("swipe-deck")).toBeFocused()
   await page.keyboard.press("ArrowRight")
   await expect(card).not.toContainText("Grace Okonkwo")
   await page.getByRole("button", { name: "Undo" }).click()
