@@ -6,6 +6,9 @@ import { supabaseBrowser } from "@/lib/supabase/client"
 import type { Candidate, Email, InterviewKit, Job, Memory, RedFlag, Rubric, Scorecard } from "@/lib/types"
 
 const sb = () => supabaseBrowser()
+// SWR's default deep-compare treats every Map as equal (no enumerable keys), which would swallow
+// updates — compare Maps by reference instead.
+const MAP_SAFE = { compare: (a: unknown, b: unknown) => a === b }
 
 async function unwrap<T>(p: PromiseLike<{ data: T | null; error: { message: string } | null }>): Promise<T> {
   const { data, error } = await p
@@ -53,7 +56,7 @@ export function useScorecards(jobId: string) {
     const latest = new Map<string, Scorecard>()
     for (const r of rows) if (!latest.has(r.candidate_id)) latest.set(r.candidate_id, r)
     return latest
-  })
+  }, MAP_SAFE)
 }
 
 export function useCandidateDetail(id: string | null) {
@@ -74,7 +77,7 @@ export function useJobFlags(jobId: string) {
     const by = new Map<string, RedFlag[]>()
     for (const r of rows) by.set(r.candidate_id, [...(by.get(r.candidate_id) ?? []), r])
     return by
-  })
+  }, MAP_SAFE)
 }
 
 export function useMemories() {
