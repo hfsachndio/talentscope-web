@@ -23,10 +23,12 @@ export interface AdminRun {
 
 export interface EvalMetrics {
   cases: number; errors: number; band_accuracy: number; range_accuracy: number; knockout_accuracy: number; ranking_ok: boolean
+  roles?: number; ranking_accuracy?: number; ranking_by_role?: Record<string, boolean>
   evidence_precision: number | null; p50_latency_ms: number; p95_latency_ms: number; llm_calls?: number; tokens_in?: number; tokens_out?: number; cost_usd?: number
   error?: string
 }
 export interface EvalCase {
+  role?: string; role_title?: string; strongest?: boolean
   case: string; name?: string; score?: number; recommendation?: string; expected: { min: number; max: number; bands: string[]; knockout: boolean }
   band_ok?: boolean; range_ok?: boolean; knockout_ok: boolean; knockout_passed?: boolean; quotes_total?: number; quotes_dropped?: number; latency_ms?: number; error?: string
 }

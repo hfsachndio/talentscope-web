@@ -1,30 +1,44 @@
 "use client"
-import { ArrowRightIcon, Loader2Icon, SparklesIcon } from "lucide-react"
+import { ArrowRightIcon, BriefcaseBusinessIcon, CalculatorIcon, HeartPulseIcon, Loader2Icon, SparklesIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import * as React from "react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { agent } from "@/lib/agent"
+import { SAMPLE_ROLES } from "@/lib/samples"
 import { supabaseBrowser } from "@/lib/supabase/client"
 
-/** One click from the landing page to a working workspace: guest session (+ optional sample role). */
+const ICONS: Record<string, React.ElementType> = {
+  "customer-success": BriefcaseBusinessIcon, "icu-nurse": HeartPulseIcon, "senior-accountant": CalculatorIcon,
+}
+
+async function ensureSession() {
+  const sb = supabaseBrowser()
+  const { data } = await sb.auth.getSession()
+  if (!data.session) {
+    const { error } = await sb.auth.signInAnonymously()
+    if (error) throw error
+  }
+}
+
+/**
+ * One click from anywhere to a working workspace: guest session (+ optional sample role picker).
+ * TalentScope is job-agnostic, so the sample picker offers roles from three different fields.
+ */
 export function GuestStart({ sample = false, size = "lg", variant = "default", children }:
   { sample?: boolean; size?: "lg" | "default"; variant?: "default" | "outline"; children?: React.ReactNode }) {
   const router = useRouter()
-  const [busy, setBusy] = React.useState(false)
+  const [busy, setBusy] = React.useState<string | null>(null)
+  const [picker, setPicker] = React.useState(false)
 
-  async function go() {
-    setBusy(true)
+  async function start(role?: string) {
+    setBusy(role ?? "blank")
     try {
-      const sb = supabaseBrowser()
-      const { data } = await sb.auth.getSession()
-      if (!data.session) {
-        const { error } = await sb.auth.signInAnonymously()
-        if (error) throw error
-      }
-      if (sample) {
-        const res = await agent.loadSample()
+      await ensureSession()
+      if (role) {
+        const res = await agent.loadSample(role)
         router.push(`/app/roles/${res.job_id}?welcome=1`)
       } else {
         router.push("/app")
@@ -32,15 +46,51 @@ export function GuestStart({ sample = false, size = "lg", variant = "default", c
       router.refresh()
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not start a session")
-      setBusy(false)
+      setBusy(null)
     }
   }
 
   return (
-    <Button size={size} variant={variant} onClick={go} disabled={busy} className="gap-2">
-      {busy ? <Loader2Icon className="size-4 animate-spin" /> : sample ? <SparklesIcon className="size-4" /> : null}
-      {children ?? (sample ? "Try it with sample CVs" : "Start screening")}
-      {!busy && !sample && <ArrowRightIcon className="size-4" />}
-    </Button>
+    <>
+      <Button size={size} variant={variant} onClick={() => (sample ? setPicker(true) : start())} disabled={busy !== null} className="gap-2">
+        {busy === "blank" ? <Loader2Icon className="size-4 animate-spin" /> : sample ? <SparklesIcon className="size-4" /> : null}
+        {children ?? (sample ? "Try it with sample CVs" : "Start screening")}
+        {busy === null && !sample && <ArrowRightIcon className="size-4" />}
+      </Button>
+      {sample && (
+        <Dialog open={picker} onOpenChange={(o) => busy === null && setPicker(o)}>
+          <DialogContent className="sm:max-w-xl">
+            <DialogHeader>
+              <DialogTitle>Pick a sample role</DialogTitle>
+              <DialogDescription>
+                TalentScope works for any job description. Each sample has five fictional CVs with deliberate edge
+                cases. You get a private guest workspace — no signup.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-2.5">
+              {SAMPLE_ROLES.map((r) => {
+                const Icon = ICONS[r.key] ?? BriefcaseBusinessIcon
+                return (
+                  <button key={r.key} onClick={() => start(r.key)} disabled={busy !== null} data-sample={r.key}
+                          className="group flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors hover:border-brand/50 hover:bg-brand-soft/30 disabled:opacity-60">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand">
+                      {busy === r.key ? <Loader2Icon className="size-5 animate-spin" /> : <Icon className="size-5" />}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-2">
+                        <span className="font-medium">{r.title}</span>
+                        <span className="rounded-full border px-2 py-0.5 text-[10px] text-muted-foreground">{r.domain}</span>
+                      </span>
+                      <span className="mt-1 block text-sm text-muted-foreground">{r.blurb}</span>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+            <p className="text-xs text-muted-foreground">Prefer your own? Close this and use <b>Start with your own role</b> — paste any job description.</p>
+          </DialogContent>
+        </Dialog>
+      )}
+    </>
   )
 }

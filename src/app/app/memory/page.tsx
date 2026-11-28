@@ -11,8 +11,8 @@ import { Input } from "@/components/ui/input"
 import { db, useMemories } from "@/lib/data"
 import { ago } from "@/lib/format"
 
-const SUGGESTIONS = ["We value open-source contributions", "Prefer candidates who have worked directly with customers",
-                     "No recruitment agencies", "Remote-first: time-zone overlap matters more than location"]
+const SUGGESTIONS = ["We value candidates who have mentored or trained others", "Prefer people who have worked directly with customers or patients",
+                     "Career changers are welcome if the core skills are evidenced", "Time-zone overlap matters more than location"]
 
 export default function MemoryPage() {
   const { data, isLoading } = useMemories()
@@ -40,7 +40,7 @@ export default function MemoryPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             <form onSubmit={(e) => { e.preventDefault(); add(draft) }} className="flex gap-2">
-              <Input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="e.g. We value open-source contributions" maxLength={300} />
+              <Input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="e.g. We value candidates who have mentored others" maxLength={300} />
               <Button type="submit"><PlusIcon className="size-4" />Add</Button>
             </form>
             <div className="flex flex-wrap gap-1.5">

@@ -11,7 +11,7 @@ import { useJobs } from "@/lib/data"
 
 export default function Overview() {
   const { data: jobs, isLoading } = useJobs()
-  const hasSample = jobs?.some((j) => j.is_sample)
+  const samplesLoaded = jobs?.filter((j) => j.sample_key && j.sample_key !== "legacy-ai").length ?? 0
   return (
     <div className="h-full overflow-y-auto">
       <PageHeader title="Overview" subtitle="Your open roles and where each stands."
@@ -39,11 +39,11 @@ export default function Overview() {
                 </Card>
               </Link>
             ))}
-            {!hasSample && (
+            {samplesLoaded < 3 && (
               <Card className="border-dashed">
                 <CardHeader><CardTitle className="text-base">Want a demo dataset?</CardTitle>
-                  <CardDescription>Load an AI Solutions Engineer role with six fictional CVs.</CardDescription></CardHeader>
-                <CardContent><GuestStart sample size="default" variant="outline">Load sample role</GuestStart></CardContent>
+                  <CardDescription>Load a sample role — customer success, ICU nursing or accounting — each with five fictional CVs.</CardDescription></CardHeader>
+                <CardContent><GuestStart sample size="default" variant="outline">Load a sample role</GuestStart></CardContent>
               </Card>
             )}
           </div>
@@ -60,14 +60,14 @@ function EmptyState() {
     <div className="mx-auto max-w-3xl py-10 text-center">
       <div className="mx-auto mb-5 grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand"><SparklesIcon className="size-6" /></div>
       <h2 className="text-2xl font-semibold tracking-tight">Let&apos;s screen your first role</h2>
-      <p className="mx-auto mt-2 max-w-lg text-muted-foreground">Start from the sample pack to see the whole workflow in a minute, or paste your own job description.</p>
+      <p className="mx-auto mt-2 max-w-lg text-muted-foreground">TalentScope works for any job. Start from a sample to see the whole workflow in a minute, or paste your own job description.</p>
       <div className="mt-8 grid gap-4 text-left sm:grid-cols-2">
         <Card className="border-brand/30 bg-brand-soft/30">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base"><SparklesIcon className="size-4 text-brand" />Sample role</CardTitle>
-            <CardDescription>AI Solutions Engineer + 6 fictional CVs: a strong fit, a keyword-stuffer, overlapping dates, two knockout failures and a promising junior.</CardDescription>
+            <CardTitle className="flex items-center gap-2 text-base"><SparklesIcon className="size-4 text-brand" />Sample roles</CardTitle>
+            <CardDescription>Customer Success Manager, ICU Registered Nurse or Senior Accountant — five fictional CVs each, with keyword-stuffers, overlapping dates and knockout failures.</CardDescription>
           </CardHeader>
-          <CardContent><GuestStart sample size="default">Load sample role</GuestStart></CardContent>
+          <CardContent><GuestStart sample size="default">Choose a sample role</GuestStart></CardContent>
         </Card>
         <Card>
           <CardHeader>

@@ -182,7 +182,7 @@ function Workspace({ jobId }: { jobId: string }) {
       </Sheet>
 
       <CandidateSheet id={open} onClose={() => setOpen(null)} rubric={rubric} scorecard={open ? scorecards?.get(open) : undefined} />
-      <UploadDialog jobId={jobId} open={upload} onOpenChange={setUpload} />
+      <UploadDialog jobId={jobId} sampleKey={job?.sample_key ?? null} open={upload} onOpenChange={setUpload} />
     </div>
   )
 }

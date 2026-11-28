@@ -7,13 +7,13 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { agent, ApiError } from "@/lib/agent"
 import { refreshJob } from "@/lib/data"
+import { SAMPLE_ROLES } from "@/lib/samples"
 import { cn } from "@/lib/utils"
 
 type Item = { file: File; status: "queued" | "uploading" | "done" | "error"; message?: string }
 const ACCEPT = ".pdf,.docx,.txt"
-const SAMPLES = ["Ayesha_Rahman_CV.pdf", "Daniel_Okafor_CV.docx", "Mei_Lin_Chen_CV.pdf", "Lucas_Moreau_CV.pdf", "Fatima_Zahra_Idrisi_CV.docx", "Omar_Siddiqui_CV.pdf"]
 
-export function UploadDialog({ jobId, open, onOpenChange }: { jobId: string; open: boolean; onOpenChange: (o: boolean) => void }) {
+export function UploadDialog({ jobId, sampleKey, open, onOpenChange }: { jobId: string; sampleKey: string | null; open: boolean; onOpenChange: (o: boolean) => void }) {
   const [items, setItems] = React.useState<Item[]>([])
   const [drag, setDrag] = React.useState(false)
   const input = React.useRef<HTMLInputElement>(null)
@@ -80,7 +80,14 @@ export function UploadDialog({ jobId, open, onOpenChange }: { jobId: string; ope
         )}
         <div className="rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
           <div className="mb-1.5 flex items-center gap-1.5 font-medium text-foreground"><FileTextIcon className="size-3.5" />No CVs handy? Download fictional samples to try the upload path:</div>
-          <div className="flex flex-wrap gap-x-3 gap-y-1">{SAMPLES.map((s) => <a key={s} href={`/samples/${s}`} download className="text-brand hover:underline">{s}</a>)}</div>
+          <div className="space-y-1.5">
+            {[...SAMPLE_ROLES].sort((a, b) => Number(b.key === sampleKey) - Number(a.key === sampleKey)).map((r) => (
+              <div key={r.key}>
+                <span className="text-foreground/80">{r.title}: </span>
+                <span className="inline-flex flex-wrap gap-x-2.5">{r.files.map((f) => <a key={f} href={`/samples/${r.key}/${f}`} download className="text-brand hover:underline">{f.replace(/_CV\.(pdf|docx)$/, "").replaceAll("_", " ")}</a>)}</span>
+              </div>
+            ))}
+          </div>
         </div>
         <div className="flex justify-end"><Button variant="outline" disabled={running} onClick={() => { onOpenChange(false); setItems([]) }}>Done</Button></div>
       </DialogContent>

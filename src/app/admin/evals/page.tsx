@@ -39,7 +39,7 @@ export default function EvalsPage() {
         <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl">
             <CardTitle className="flex items-center gap-2 text-base"><FlaskConicalIcon className="size-4 text-brand" />Screening quality suite</CardTitle>
-            <CardDescription className="mt-1">Runs the blind scorer on six labelled sample CVs against a gold rubric and checks: recommendation band, score range, deterministic knockouts, whether the strongest candidate ranks first, and evidence precision (share of quotes that are truly verbatim before the verifier drops fabrications). Re-run after any model or prompt change to catch regressions.</CardDescription>
+            <CardDescription className="mt-1">Runs the blind scorer on 15 labelled CVs across three very different roles (customer success, ICU nursing, accounting), each against its own gold rubric, and checks: recommendation band, score range, deterministic knockouts, whether the strongest candidate in each role ranks first, and evidence precision (share of quotes that are truly verbatim before the verifier drops fabrications). Re-run after any model or prompt change to catch regressions.</CardDescription>
           </div>
           <Button onClick={run} disabled={running}>{running ? <Loader2Icon className="size-4 animate-spin" /> : <PlayIcon className="size-4" />}{running ? "Running (~30s)…" : "Run eval suite"}</Button>
         </CardHeader>
@@ -55,17 +55,19 @@ export default function EvalsPage() {
             <Stat label="Score in range" value={P(current.metrics.range_accuracy)} />
             <Stat label="Knockout accuracy" value={P(current.metrics.knockout_accuracy)} tone={current.metrics.knockout_accuracy === 1 ? "good" : "bad"} />
             <Stat label="Evidence precision" value={P(current.metrics.evidence_precision)} hint="before verification" />
-            <Stat label="Ranking" value={current.metrics.ranking_ok ? "Correct" : "Off"} tone={current.metrics.ranking_ok ? "good" : "bad"} hint={`p50 ${ms(current.metrics.p50_latency_ms)} / p95 ${ms(current.metrics.p95_latency_ms)}`} />
+            <Stat label="Ranking (top pick)" value={current.metrics.ranking_accuracy != null ? P(current.metrics.ranking_accuracy) : current.metrics.ranking_ok ? "Correct" : "Off"}
+                  tone={current.metrics.ranking_ok ? "good" : "bad"} hint={`${current.metrics.roles ?? 1} role(s) · p50 ${ms(current.metrics.p50_latency_ms)} / p95 ${ms(current.metrics.p95_latency_ms)}`} />
           </div>
           <Card>
             <CardHeader><CardTitle className="text-base">Cases · {current.model} · prompt {current.prompt_version} · {ago(current.started_at)}</CardTitle></CardHeader>
             <CardContent className="p-0">
               <Table>
-                <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Case</TableHead><TableHead>Expected</TableHead><TableHead>Got</TableHead><TableHead>Band</TableHead><TableHead>Range</TableHead><TableHead>Knockout</TableHead><TableHead className="text-right">Quotes kept</TableHead><TableHead className="text-right">Latency</TableHead></TableRow></TableHeader>
+                <TableHeader><TableRow className="hover:bg-transparent"><TableHead>Role</TableHead><TableHead>Case</TableHead><TableHead>Expected</TableHead><TableHead>Got</TableHead><TableHead>Band</TableHead><TableHead>Range</TableHead><TableHead>Knockout</TableHead><TableHead className="text-right">Quotes kept</TableHead><TableHead className="text-right">Latency</TableHead></TableRow></TableHeader>
                 <TableBody>
                   {current.results.map((c) => (
-                    <TableRow key={c.case}>
-                      <TableCell className="font-medium">{c.name ?? c.case}</TableCell>
+                    <TableRow key={`${c.role}-${c.case}`}>
+                      <TableCell className="text-xs text-muted-foreground">{c.role_title ?? "—"}</TableCell>
+                      <TableCell className="font-medium">{c.name ?? c.case}{c.strongest && <Badge variant="outline" className="ml-2 text-[10px]">top pick</Badge>}</TableCell>
                       <TableCell className="text-xs text-muted-foreground">{c.expected.min}–{c.expected.max} · {c.expected.bands.join("/")}{!c.expected.knockout && " · knockout fail"}</TableCell>
                       <TableCell className="font-mono text-xs">{c.error ? <span className="text-danger">{c.error}</span> : `${c.score} · ${c.recommendation}`}</TableCell>
                       <TableCell><Ok v={c.band_ok} /></TableCell><TableCell><Ok v={c.range_ok} /></TableCell><TableCell><Ok v={c.knockout_ok} /></TableCell>

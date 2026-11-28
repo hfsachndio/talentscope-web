@@ -9,10 +9,10 @@ import { useAgentRun } from "@/hooks/use-agent-run"
 import { cn } from "@/lib/utils"
 
 const PROMPTS = [
-  "Who has shipped LangGraph or agent systems in production? Quote the evidence.",
+  "Who has the strongest evidence for our most important must-have? Quote it.",
   "Compare the top two candidates and tell me who to interview first.",
-  "Which candidates have customer-facing experience?",
-  "Remember that we value open-source contributions.",
+  "Which candidates have led or trained other people?",
+  "Remember that we value candidates who have mentored others.",
   "Draft rejection emails for everyone who failed knockouts.",
 ]
 

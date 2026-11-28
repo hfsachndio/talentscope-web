@@ -1,8 +1,8 @@
 # TalentScope — Web
 
 **The recruiter-facing app for TalentScope:** a Next.js workspace where you watch a LangGraph Deep
-Agent build a rubric, blind-screen CVs with verified evidence, and draft outreach that waits for your
-approval.
+Agent turn **any job description** into a rubric, blind-screen CVs with verified evidence, and draft
+outreach that waits for your approval.
 
 [![CI](https://github.com/hfsachndio/talentscope-web/actions/workflows/ci.yml/badge.svg)](https://github.com/hfsachndio/talentscope-web/actions/workflows/ci.yml)
 [![E2E](https://github.com/hfsachndio/talentscope-web/actions/workflows/e2e.yml/badge.svg)](https://github.com/hfsachndio/talentscope-web/actions/workflows/e2e.yml)
@@ -16,13 +16,14 @@ approval.
 
 ## Two-minute tour (for reviewers)
 
-1. Open the live URL → **Try it with sample CVs**. You get a private guest workspace with a fictional
-   *AI Solutions Engineer* role and six CVs (strong fit, generalist, keyword-stuffer, overlapping
-   dates, two knockout failures, promising junior).
+1. Open the live URL → **Try it with sample CVs** and pick a role: **Customer Success Manager**,
+   **Registered Nurse — ICU** or **Senior Accountant**. Each has five fictional CVs with deliberate
+   edge cases (keyword-stuffers, overlapping dates, missing certifications, long notice periods).
+   Or **Start with your own role** and paste any job description.
 2. **Build rubric** → watch the orchestrator delegate to the `rubric-builder` sub-agent in the
-   console on the right.
-3. **Screen 4 candidates** → knockouts, then blind parallel scoring with live progress
-   ("3 unverifiable quotes rejected"), then the shortlist and summary.
+   console on the right; the rubric uses the role's own vocabulary.
+3. **Screen candidates** → knockouts, then blind parallel scoring with live progress
+   ("2 unverifiable quotes rejected"), then the shortlist and summary.
 4. Click a candidate → scorecard with **verbatim CV evidence**, red flags, timeline, and the
    **fairness receipt** (toggle the blind CV the AI actually scored).
 5. **Draft invite** → the agent pauses; **approve or edit** the email in the console; the run resumes.

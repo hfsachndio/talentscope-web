@@ -10,6 +10,7 @@ export interface Job {
   status: "draft" | "active" | "closed"
   knockouts: Knockouts
   is_sample: boolean
+  sample_key: string | null
   created_at: string
 }
 

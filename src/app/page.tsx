@@ -35,22 +35,22 @@ export default function Landing() {
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-16 pb-20 lg:grid-cols-[1.05fr_1fr] lg:pt-24">
           <div>
             <Badge variant="outline" className="mb-5 gap-1.5 border-brand/30 bg-brand-soft/60 text-brand">
-              <BotIcon className="size-3.5" /> LangGraph Deep Agent · built for recruiters
+              <BotIcon className="size-3.5" /> LangGraph Deep Agent · for any role you hire
             </Badge>
             <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl lg:text-[3.4rem] lg:leading-[1.05]">
               From a stack of CVs to a shortlist you can <span className="text-brand">defend.</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-              TalentScope screens candidates against a weighted rubric, <strong className="text-foreground">blind</strong> to
-              names and demographics, quotes the CV for every score, flags padded claims, and drafts outreach that waits for
-              your approval.
+              Paste any job description — nurse, accountant, engineer, account manager. TalentScope builds the rubric, screens
+              every CV <strong className="text-foreground">blind</strong> to names and demographics, quotes the CV for every
+              score, flags padded claims, and drafts outreach that waits for your approval.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <GuestStart sample />
               <GuestStart variant="outline">Start with your own role</GuestStart>
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              No signup needed — you get a private guest workspace. Sample CVs are fictional.
+              No signup needed — private guest workspace. Samples span customer success, ICU nursing and accounting; all CVs are fictional.
             </p>
           </div>
           <HeroConsole />
@@ -79,7 +79,7 @@ export default function Landing() {
         <SectionTitle eyebrow="The workflow" title="One job, done properly" sub="A recruiter's real screening loop — not a chat box with a prompt." />
         <ol className="mt-10 grid gap-4 md:grid-cols-4">
           {[
-            { icon: ListChecksIcon, t: "Rubric from the JD", d: "The rubric-builder sub-agent turns the job description into weighted must-haves, nice-to-haves and red flags. You can edit every line." },
+            { icon: ListChecksIcon, t: "Rubric from any JD", d: "The rubric-builder sub-agent turns any job description — clinical, finance, sales, tech — into weighted must-haves, nice-to-haves and red flags. You can edit every line." },
             { icon: FileSearchIcon, t: "Upload CVs", d: "PDF or DOCX. Parsed, facts extracted, identity redacted, indexed for semantic + keyword search." },
             { icon: ScaleIcon, t: "Screen with receipts", d: "Knockouts → blind scoring → evidence check → red flags → ranked shortlist, all streamed live." },
             { icon: MailCheckIcon, t: "Act", d: "Compare candidates, ask the pool questions, generate interview kits and approve outreach." },
@@ -122,8 +122,8 @@ export default function Landing() {
         <div className="relative overflow-hidden rounded-2xl border bg-console px-8 py-12 text-console-foreground">
           <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-brand/30 blur-3xl" />
           <div className="relative max-w-2xl">
-            <h2 className="text-3xl font-semibold tracking-tight">See it screen six candidates in under a minute.</h2>
-            <p className="mt-3 text-console-muted">Load the sample role — an AI Solutions Engineer opening with six fictional CVs, including a keyword-stuffer, overlapping dates and two knockout failures — and watch the agent work.</p>
+            <h2 className="text-3xl font-semibold tracking-tight">See it screen a role in under a minute.</h2>
+            <p className="mt-3 text-console-muted">Pick a sample — Customer Success Manager, ICU Registered Nurse or Senior Accountant — each with five fictional CVs and deliberate edge cases: keyword-stuffers, overlapping dates, missing certifications. Or paste your own job description.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <GuestStart sample />
               <Button asChild size="lg" variant="outline" className="border-console-border bg-transparent text-console-foreground hover:bg-white/5 hover:text-console-foreground">
@@ -161,12 +161,12 @@ function SectionTitle({ eyebrow, title, sub }: { eyebrow: string; title: string;
 function HeroConsole() {
   const lines: { t: string; who: string; text: string; tone?: string }[] = [
     { t: "0.0s", who: "plan", text: "☑ knockouts  ☑ blind scoring  ◐ shortlist  ○ summary", tone: "text-console-foreground" },
-    { t: "0.4s", who: "tool", text: "apply_knockouts → 4 passed · 2 failed (min_years, notice)" },
-    { t: "1.1s", who: "tool", text: "score_candidates ×4  — redacted CVs only" },
+    { t: "0.4s", who: "tool", text: "apply_knockouts → 3 passed · 2 failed (ACLS missing, min_years)" },
+    { t: "1.1s", who: "tool", text: "score_candidates ×3  — redacted CVs only" },
     { t: "6.8s", who: "  ↳", text: "C-7F2A scored 91 · strong yes" },
     { t: "7.2s", who: "  ↳", text: "C-19BE scored 38 · no · 2 unverifiable quotes rejected", tone: "text-amber-300" },
     { t: "7.9s", who: "flag", text: "overlapping full-time roles for 18 months", tone: "text-rose-300" },
-    { t: "8.6s", who: "tool", text: "move_candidate → Ayesha Rahman · shortlisted" },
+    { t: "8.6s", who: "tool", text: "move_candidate → Grace Okonkwo · shortlisted" },
     { t: "9.3s", who: "task", text: "outreach-writer · draft_email ⏸ awaiting your approval", tone: "text-teal-300" },
   ]
   return (
@@ -188,8 +188,8 @@ function HeroConsole() {
           ))}
         </div>
         <div className="flex items-center justify-between border-t border-console-border px-4 py-2 text-[11px]">
-          <span>gemini-flash · 9 LLM calls · 14.2k tokens</span>
-          <span className="flex items-center gap-1"><UsersIcon className="size-3" /> 6 candidates</span>
+          <span>gemini-flash-lite · 7 LLM calls · 14.2k tokens</span>
+          <span className="flex items-center gap-1"><UsersIcon className="size-3" /> ICU nurse · 5 CVs</span>
         </div>
       </div>
     </div>
@@ -209,7 +209,7 @@ function HarnessDiagram() {
         <div className="flex flex-wrap items-center gap-2">
           <SparklesIcon className="size-4 text-brand" />
           <span className="font-semibold">Orchestrator</span>
-          <span className="text-sm text-muted-foreground">gemini-flash · fallback flash-lite · retries · call limits</span>
+          <span className="text-sm text-muted-foreground">gemini-flash-lite · fallback flash · circuit breaker · call limits</span>
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {["write_todos", "virtual files", "skills/", "memory", "get_job_context", "apply_knockouts", "score_candidates", "move_candidate", "compare_candidates", "remember_preference"].map((t) => (
