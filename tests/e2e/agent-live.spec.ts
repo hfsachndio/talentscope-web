@@ -7,6 +7,7 @@ import { expect, type Page, test } from "@playwright/test"
  */
 test.skip(process.env.RUN_LIVE_AGENT !== "1", "live agent runs are opt-in")
 test.setTimeout(420_000)
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem("ts:tour:workspace-v1", "done")) })
 
 async function rubricText(page: Page) {
   await page.getByRole("tab", { name: "Rubric & rules" }).click()
@@ -37,6 +38,19 @@ test("ICU nurse: rubric in clinical vocabulary → blind screening → evidence-
   await first.click()
   await expect(page.getByText("Scorecard")).toBeVisible()
   await expect(page.locator("blockquote").first()).toBeVisible() // verbatim CV evidence
+  await page.keyboard.press("Escape")
+
+  // swipe deck: best match first, → shortlists it
+  await page.getByRole("tab", { name: /Shortlist/ }).click()
+  const card = page.getByTestId("swipe-card")
+  await expect(card).toContainText("Grace Okonkwo")
+  await expect(card).toContainText("Non-negotiables")
+  await page.keyboard.press("ArrowRight")
+  await expect(card).not.toContainText("Grace Okonkwo")
+  await page.getByRole("button", { name: "Undo" }).click()
+  await expect(card).toContainText("Grace Okonkwo")
+  await page.getByRole("button", { name: "Shortlist", exact: true }).click()
+  await expect(page.getByText("Grace Okonkwo").last()).toBeVisible()
 })
 
 test("custom role from scratch: primary school teacher", async ({ page }) => {

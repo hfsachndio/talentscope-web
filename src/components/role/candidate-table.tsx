@@ -1,14 +1,15 @@
 "use client"
 import { AlertTriangleIcon, BanIcon, CheckIcon, CircleHelpIcon, EyeOffIcon } from "lucide-react"
 
-import { Dots, RecBadge, ScoreRing } from "@/components/app/score"
+import { RecBadge, ScoreRing } from "@/components/app/score"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { db } from "@/lib/data"
+import { years } from "@/lib/deck"
 import { STAGES } from "@/lib/format"
-import type { Candidate, RedFlag, Rubric, Scorecard, Stage } from "@/lib/types"
+import type { Candidate, RedFlag, Scorecard, Stage } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 export function KnockoutBadge({ c }: { c: Candidate }) {
@@ -23,11 +24,10 @@ export function KnockoutBadge({ c }: { c: Candidate }) {
   return <Badge variant="outline" className="gap-1 text-muted-foreground"><CircleHelpIcon className="size-3" />No rules</Badge>
 }
 
-export function CandidateTable({ candidates, scorecards, flags, rubric, onOpen }: {
-  candidates: Candidate[]; scorecards?: Map<string, Scorecard>; flags?: Map<string, RedFlag[]>; rubric: Rubric | null | undefined
+export function CandidateTable({ candidates, scorecards, flags, onOpen }: {
+  candidates: Candidate[]; scorecards?: Map<string, Scorecard>; flags?: Map<string, RedFlag[]>
   onOpen: (id: string) => void
 }) {
-  const musts = rubric?.criteria.filter((c) => c.kind === "must").slice(0, 3) ?? []
   return (
     <div className="overflow-hidden rounded-xl border bg-card">
       <Table>
@@ -37,10 +37,10 @@ export function CandidateTable({ candidates, scorecards, flags, rubric, onOpen }
             <TableHead>Candidate</TableHead>
             <TableHead className="w-20 text-center">Score</TableHead>
             <TableHead>Verdict</TableHead>
-            {musts.map((m) => <TableHead key={m.id} className="hidden max-w-28 truncate xl:table-cell" title={m.name}>{m.name}</TableHead>)}
+            <TableHead className="hidden text-center xl:table-cell">Experience</TableHead>
             <TableHead className="hidden md:table-cell">Knockouts</TableHead>
             <TableHead className="hidden lg:table-cell">Flags</TableHead>
-            <TableHead className="w-36">Stage</TableHead>
+            <TableHead className="w-[140px]">Stage</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -53,16 +53,16 @@ export function CandidateTable({ candidates, scorecards, flags, rubric, onOpen }
                 <TableCell className="text-center font-mono text-xs text-muted-foreground">{c.score != null ? i + 1 : "—"}</TableCell>
                 <TableCell>
                   <div className="font-medium">{c.display_name}</div>
-                  <div className="max-w-64 truncate text-xs text-muted-foreground">
-                    {[c.facts?.current_title, c.facts?.years_experience != null ? `${c.facts.years_experience} yrs` : null, c.facts?.location].filter(Boolean).join(" · ")}
+                  <div className="max-w-72 truncate text-xs text-muted-foreground">
+                    {[c.facts?.current_title, c.facts?.location].filter(Boolean).join(" · ")}
                   </div>
                 </TableCell>
                 <TableCell><ScoreRing score={c.score} size={38} className="mx-auto" /></TableCell>
                 <TableCell><RecBadge rec={c.recommendation} /></TableCell>
-                {musts.map((m) => {
-                  const s = sc?.criteria.find((x) => x.criterion_id === m.id)
-                  return <TableCell key={m.id} className="hidden xl:table-cell">{s ? <Dots value={s.score} /> : <span className="text-xs text-muted-foreground">—</span>}</TableCell>
-                })}
+                <TableCell className="hidden text-center text-xs xl:table-cell">
+                  <div className="font-mono">{years(c.facts?.years_experience)}</div>
+                  {sc?.relevant_years != null && <div className="text-muted-foreground">{years(sc.relevant_years)} relevant</div>}
+                </TableCell>
                 <TableCell className="hidden md:table-cell" onClick={(e) => e.stopPropagation()}><KnockoutBadge c={c} /></TableCell>
                 <TableCell className="hidden lg:table-cell">
                   {fl.length ? (
@@ -73,7 +73,7 @@ export function CandidateTable({ candidates, scorecards, flags, rubric, onOpen }
                 </TableCell>
                 <TableCell onClick={(e) => e.stopPropagation()}>
                   <Select value={c.stage} onValueChange={(v) => db.moveCandidate(c.id, c.job_id, v as Stage)}>
-                    <SelectTrigger size="sm" className="h-8 w-32"><SelectValue /></SelectTrigger>
+                    <SelectTrigger size="sm" className="h-8 w-[124px]"><SelectValue /></SelectTrigger>
                     <SelectContent>{STAGES.map((s) => <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>)}</SelectContent>
                   </Select>
                 </TableCell>

@@ -54,6 +54,7 @@ export interface Facts {
   languages?: string[]
   timeline?: Role[]
   redaction?: Record<string, number>
+  knockout_checks?: { rule: string; ok: boolean | null; detail: string }[]
 }
 
 export interface Candidate {
@@ -87,6 +88,8 @@ export interface Scorecard {
   criteria: CriterionScore[]
   strengths: string[]
   gaps: string[]
+  relevant_years: number | null
+  relevant_summary: string | null
   created_at: string
 }
 
@@ -102,8 +105,6 @@ export interface Email {
   created_at: string
 }
 
-export interface InterviewQuestion { question: string; targets: string; good_answer: string; follow_up?: string }
-export interface InterviewKit { id: string; candidate_id: string; questions: InterviewQuestion[]; created_at: string }
 export interface Memory { id: string; content: string; source: "user" | "agent"; created_at: string }
 
 // ── agent stream events ──────────────────────────────────────────────────────

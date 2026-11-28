@@ -3,7 +3,7 @@
 import useSWR, { mutate as globalMutate } from "swr"
 
 import { supabaseBrowser } from "@/lib/supabase/client"
-import type { Candidate, Email, InterviewKit, Job, Memory, RedFlag, Rubric, Scorecard } from "@/lib/types"
+import type { Candidate, Email, Job, Memory, RedFlag, Rubric, Scorecard } from "@/lib/types"
 
 const sb = () => supabaseBrowser()
 // SWR's default deep-compare treats every Map as equal (no enumerable keys), which would swallow
@@ -61,12 +61,11 @@ export function useScorecards(jobId: string) {
 
 export function useCandidateDetail(id: string | null) {
   return useSWR(id ? ["candidate-detail", id] : null, async () => {
-    const [flags, emails, kits] = await Promise.all([
+    const [flags, emails] = await Promise.all([
       unwrap<RedFlag[]>(sb().from("red_flags").select("*").eq("candidate_id", id!).order("severity")),
       unwrap<Email[]>(sb().from("emails").select("*").eq("candidate_id", id!).order("created_at", { ascending: false })),
-      unwrap<InterviewKit[]>(sb().from("interview_kits").select("*").eq("candidate_id", id!).order("created_at", { ascending: false }).limit(1)),
     ])
-    return { flags, emails, kit: kits[0] ?? null }
+    return { flags, emails }
   })
 }
 
@@ -107,8 +106,14 @@ export const db = {
     globalMutate("jobs")
   },
   async moveCandidate(id: string, jobId: string, stage: Candidate["stage"]) {
-    await unwrap(sb().from("candidates").update({ stage, updated_at: new Date().toISOString() }).eq("id", id).select("id"))
-    globalMutate(["candidates", jobId])
+    const key = ["candidates", jobId]
+    // optimistic: the table, deck and tallies update before the round trip
+    await globalMutate(key, (cur?: Candidate[]) => cur?.map((c) => (c.id === id ? { ...c, stage } : c)), { revalidate: false })
+    try {
+      await unwrap(sb().from("candidates").update({ stage, updated_at: new Date().toISOString() }).eq("id", id).select("id"))
+    } finally {
+      await globalMutate(key)
+    }
   },
   async saveRubric(jobId: string, criteria: Rubric["criteria"], currentVersion: number) {
     const { data: u } = await sb().auth.getUser()

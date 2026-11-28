@@ -60,7 +60,7 @@ export function AskPanel() {
         {chat.length > 0 && <Button type="button" variant="ghost" size="icon" title="New conversation" onClick={resetChat} disabled={busy}><RotateCcwIcon className="size-4" /></Button>}
         <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={1} maxLength={4000}
                   onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(draft) } }}
-                  placeholder="Ask about candidates, request emails or interview kits…" className="max-h-40 min-h-10 resize-none" />
+                  placeholder="Ask about candidates or ask for an email draft…" className="max-h-40 min-h-10 resize-none" />
         <Button type="submit" size="icon" disabled={busy || !draft.trim()} aria-label="Send">{busy ? <Loader2Icon className="size-4 animate-spin" /> : <SendIcon className="size-4" />}</Button>
       </form>
     </div>

@@ -1,8 +1,8 @@
 "use client"
 
 import {
-  CheckIcon, ClipboardListIcon, FileBarChartIcon, Loader2Icon, MoreHorizontalIcon, PanelRightOpenIcon, PlayIcon,
-  RefreshCwIcon, Trash2Icon, UploadIcon, WandSparklesIcon,
+  CheckIcon, CircleHelpIcon, ClipboardListIcon, FileBarChartIcon, Loader2Icon, MoreHorizontalIcon, PanelRightOpenIcon, PlayIcon,
+  LayersIcon, RefreshCwIcon, Trash2Icon, UploadIcon, WandSparklesIcon,
 } from "lucide-react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -10,14 +10,13 @@ import * as React from "react"
 import { toast } from "sonner"
 
 import { AgentConsole } from "@/components/agent/agent-console"
+import { GuideTour, WORKSPACE_TOUR, useTour } from "@/components/app/guide-tour"
 import { ThemeToggle } from "@/components/brand/theme-toggle"
-import { ActivityPanel } from "@/components/role/activity-panel"
 import { AskPanel } from "@/components/role/ask-panel"
 import { CandidateSheet } from "@/components/role/candidate-sheet"
 import { CandidateTable } from "@/components/role/candidate-table"
-import { CompareView } from "@/components/role/compare-view"
-import { PipelineBoard } from "@/components/role/pipeline-board"
 import { RubricPanel } from "@/components/role/rubric-panel"
+import { SwipeDeck } from "@/components/role/swipe-deck"
 import { UploadDialog } from "@/components/role/upload-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -30,6 +29,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { AgentRunProvider, useAgentRun, useRefreshOnAgent } from "@/hooks/use-agent-run"
 import { useMediaQuery } from "@/hooks/use-media"
 import { agent } from "@/lib/agent"
+import { buildDeck } from "@/lib/deck"
 import { refreshJob, useCandidates, useJob, useJobFlags, useRubric, useScorecards } from "@/lib/data"
 import { cn } from "@/lib/utils"
 
@@ -56,6 +56,19 @@ function Workspace({ jobId }: { jobId: string }) {
   const [consoleOpen, setConsoleOpen] = React.useState(true)
   const [mobileConsole, setMobileConsole] = React.useState(false)
   useRefreshOnAgent(() => refreshJob(jobId))
+  const toReview = buildDeck(candidates ?? []).length
+  const tour = useTour("workspace-v1")
+
+  // when a screening run finishes with cards to review, point the recruiter at the deck
+  const lastStatus = React.useRef(view.status)
+  React.useEffect(() => {
+    const was = lastStatus.current
+    lastStatus.current = view.status
+    if (was === "running" && view.status === "completed" && view.kind === "screen" && tab !== "review") {
+      toast.message("Screening done", { description: "Swipe through the cards to shortlist or reject.",
+                                        action: { label: "Review now", onClick: () => setTab("review") } })
+    }
+  }, [view.status, view.kind, tab])
 
   const unscreened = (candidates ?? []).filter((c) => c.knockout_passed !== false && !c.screened_at).length
   const screened = (candidates ?? []).filter((c) => c.screened_at).length
@@ -66,8 +79,7 @@ function Workspace({ jobId }: { jobId: string }) {
   React.useEffect(() => {
     if (nudged.current || !job || rubric === undefined) return
     nudged.current = true
-    if (params.get("welcome")) toast.message("Sample role loaded", { description: "Step 1: build the rubric — then screen. Watch the console on the right." })
-    if (params.get("new") && !rubric) toast.message("Role created", { description: "Generate a rubric from your JD, then upload CVs." })
+    if (params.get("new") && !rubric) toast.message("Role created", { description: "Build a rubric from your job description, then upload CVs." })
   }, [job, rubric, params])
 
   // on small screens the console slides in automatically while a run is active (until dismissed)
@@ -82,7 +94,7 @@ function Workspace({ jobId }: { jobId: string }) {
     { label: "Rubric", done: Boolean(rubric) },
     { label: "CVs", done: total > 0 },
     { label: "Screen", done: screened > 0 && unscreened === 0 },
-    { label: "Decide", done: (candidates ?? []).some((c) => c.stage === "interview") },
+    { label: "Shortlist", done: screened > 0 && toReview === 0 && (candidates ?? []).some((c) => c.stage !== "new") },
   ]
   const primary = !rubric
     ? { label: "Build rubric", icon: WandSparklesIcon, run: () => start("rubric") }
@@ -90,7 +102,9 @@ function Workspace({ jobId }: { jobId: string }) {
       ? { label: "Upload CVs", icon: UploadIcon, run: () => setUpload(true) }
       : unscreened > 0
         ? { label: `Screen ${unscreened} candidate${unscreened === 1 ? "" : "s"}`, icon: PlayIcon, run: () => start("screen") }
-        : { label: "Re-screen all", icon: RefreshCwIcon, run: () => start("screen", "Re-screen every candidate who passed knockouts, including those already screened, using the current rubric.") }
+        : toReview > 0
+          ? { label: `Review ${toReview} card${toReview === 1 ? "" : "s"}`, icon: LayersIcon, run: () => setTab("review") }
+          : { label: "Re-screen all", icon: RefreshCwIcon, run: () => start("screen", "Re-screen every candidate who passed knockouts, including those already screened, using the current rubric.") }
 
   return (
     <div className="flex h-full">
@@ -111,7 +125,7 @@ function Workspace({ jobId }: { jobId: string }) {
             </div>
             <div className="flex items-center gap-2">
               <Button variant="outline" size="sm" onClick={() => setUpload(true)}><UploadIcon className="size-4" /><span className="hidden sm:inline">Upload CVs</span></Button>
-              <Button size="sm" onClick={primary.run} disabled={busy || !job} className="bg-brand text-brand-foreground hover:bg-brand/90">
+              <Button size="sm" data-tour="primary" onClick={primary.run} disabled={busy || !job} className="bg-brand text-brand-foreground hover:bg-brand/90">
                 {busy ? <Loader2Icon className="size-4 animate-spin" /> : <primary.icon className="size-4" />}{primary.label}
               </Button>
               <DropdownMenu>
@@ -119,6 +133,7 @@ function Workspace({ jobId }: { jobId: string }) {
                 <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuItem disabled={busy} onSelect={() => start("rubric")}><WandSparklesIcon className="size-4" />{rubric ? "Revise rubric with agent" : "Build rubric"}</DropdownMenuItem>
                   <DropdownMenuItem disabled={busy || !rubric || total === 0} onSelect={() => start("screen")}><PlayIcon className="size-4" />Screen unscreened</DropdownMenuItem>
+                  <DropdownMenuItem disabled={busy || !rubric || screened === 0} onSelect={() => start("screen", "Re-screen every candidate who passed knockouts, including those already screened, using the current rubric.")}><RefreshCwIcon className="size-4" />Re-screen everyone</DropdownMenuItem>
                   <DropdownMenuItem asChild><Link href={`/app/roles/${jobId}/report`}><FileBarChartIcon className="size-4" />Shortlist report (PDF/CSV)</Link></DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem variant="destructive" onSelect={async () => {
@@ -129,6 +144,7 @@ function Workspace({ jobId }: { jobId: string }) {
               </DropdownMenu>
               <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileConsole(true)} aria-label="Open console"><PanelRightOpenIcon className="size-4" /></Button>
               {!consoleOpen && <Button variant="ghost" size="icon" className="hidden lg:inline-flex" onClick={() => setConsoleOpen(true)} aria-label="Show console"><PanelRightOpenIcon className="size-4" /></Button>}
+              <Button variant="ghost" size="icon" onClick={tour.start} aria-label="Show the guide" title="Show the guide"><CircleHelpIcon className="size-4" /></Button>
               <span className="hidden xl:block"><ThemeToggle /></span>
             </div>
           </div>
@@ -153,8 +169,10 @@ function Workspace({ jobId }: { jobId: string }) {
         <Tabs value={tab} onValueChange={setTab} className="min-h-0 flex-1 gap-0">
           <div className="border-b px-6">
             <TabsList className="h-11 gap-1 rounded-none bg-transparent p-0">
-              {[["candidates", "Candidates"], ["pipeline", "Pipeline"], ["compare", "Compare"], ["ask", "Ask the pool"], ["rubric", "Rubric & rules"], ["activity", "Activity"]].map(([v, l]) => (
-                <TabsTrigger key={v} value={v} className="h-11 flex-none rounded-none border-0 border-b-2 border-transparent px-3 data-[state=active]:border-brand data-[state=active]:bg-transparent data-[state=active]:shadow-none dark:data-[state=active]:bg-transparent">{l}</TabsTrigger>
+              {[["candidates", "Candidates"], ["review", "Shortlist"], ["ask", "Ask the agent"], ["rubric", "Rubric & rules"]].map(([v, l]) => (
+                <TabsTrigger key={v} value={v} data-tour={`tab-${v}`} className="h-11 flex-none gap-1.5 rounded-none border-0 border-b-2 border-transparent px-3 data-[state=active]:border-brand data-[state=active]:bg-transparent data-[state=active]:shadow-none dark:data-[state=active]:bg-transparent">
+                  {l}{v === "review" && toReview > 0 && <span className="rounded-full bg-brand px-1.5 font-mono text-[10px] leading-4 text-brand-foreground">{toReview}</span>}
+                </TabsTrigger>
               ))}
             </TabsList>
           </div>
@@ -162,18 +180,21 @@ function Workspace({ jobId }: { jobId: string }) {
             <TabsContent value="candidates" className="mt-0">
               {!candidates ? <Skeleton className="h-72" /> : candidates.length === 0 ? (
                 <EmptyCandidates onUpload={() => setUpload(true)} hasRubric={Boolean(rubric)} onRubric={() => start("rubric")} busy={busy} />
-              ) : <CandidateTable candidates={candidates} scorecards={scorecards} flags={flags} rubric={rubric} onOpen={setOpen} />}
+              ) : <CandidateTable candidates={candidates} scorecards={scorecards} flags={flags} onOpen={setOpen} />}
             </TabsContent>
-            <TabsContent value="pipeline" className="mt-0"><PipelineBoard candidates={candidates ?? []} onOpen={setOpen} /></TabsContent>
-            <TabsContent value="compare" className="mt-0"><CompareView candidates={candidates ?? []} scorecards={scorecards} rubric={rubric} /></TabsContent>
+            <TabsContent value="review" className="mt-0">
+              {job && candidates ? (
+                <SwipeDeck job={job} candidates={candidates} scorecards={scorecards} flags={flags} rubric={rubric} onOpen={setOpen}
+                           onScreen={() => start("screen")} canScreen={!busy && Boolean(rubric)} />
+              ) : <Skeleton className="mx-auto h-[560px] max-w-[460px]" />}
+            </TabsContent>
             <TabsContent value="ask" className="mt-0"><AskPanel /></TabsContent>
             <TabsContent value="rubric" className="mt-0">{job && <RubricPanel job={job} rubric={rubric} />}</TabsContent>
-            <TabsContent value="activity" className="mt-0"><ActivityPanel jobId={jobId} /></TabsContent>
           </div>
         </Tabs>
       </div>
 
-      {consoleOpen && <aside className="hidden w-[400px] shrink-0 border-l border-console-border lg:block xl:w-[440px]"><AgentConsole onClose={() => setConsoleOpen(false)} /></aside>}
+      {consoleOpen && <aside data-tour="console" className="hidden w-[400px] shrink-0 border-l border-console-border lg:block xl:w-[440px]"><AgentConsole onClose={() => setConsoleOpen(false)} /></aside>}
       <Sheet open={consoleSheetOpen} onOpenChange={(o) => { setMobileConsole(o); if (!o) setDismissedRun(view.startedAt) }}>
         <SheetContent side="right" className="w-full border-console-border bg-console p-0 sm:max-w-md lg:hidden">
           <SheetTitle className="sr-only">Agent console</SheetTitle>
@@ -182,6 +203,7 @@ function Workspace({ jobId }: { jobId: string }) {
       </Sheet>
 
       <CandidateSheet id={open} onClose={() => setOpen(null)} rubric={rubric} scorecard={open ? scorecards?.get(open) : undefined} />
+      {tour.open && <GuideTour steps={WORKSPACE_TOUR} onClose={tour.close} />}
       <UploadDialog jobId={jobId} sampleKey={job?.sample_key ?? null} open={upload} onOpenChange={setUpload} />
     </div>
   )

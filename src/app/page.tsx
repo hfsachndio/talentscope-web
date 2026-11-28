@@ -82,7 +82,7 @@ export default function Landing() {
             { icon: ListChecksIcon, t: "Rubric from any JD", d: "The rubric-builder sub-agent turns any job description — clinical, finance, sales, tech — into weighted must-haves, nice-to-haves and red flags. You can edit every line." },
             { icon: FileSearchIcon, t: "Upload CVs", d: "PDF or DOCX. Parsed, facts extracted, identity redacted, indexed for semantic + keyword search." },
             { icon: ScaleIcon, t: "Screen with receipts", d: "Knockouts → blind scoring → evidence check → red flags → ranked shortlist, all streamed live." },
-            { icon: MailCheckIcon, t: "Act", d: "Compare candidates, ask the pool questions, generate interview kits and approve outreach." },
+            { icon: MailCheckIcon, t: "Swipe & act", d: "Swipe through candidate cards to shortlist or reject, ask the pool questions, and approve outreach before it goes out." },
           ].map(({ icon: Icon, t, d }, i) => (
             <li key={t} className="group relative rounded-xl border bg-card p-5 transition-colors hover:border-brand/40">
               <div className="mb-4 flex items-center justify-between">
@@ -200,7 +200,6 @@ function HarnessDiagram() {
   const subs = [
     { n: "rubric-builder", d: "JD → weighted rubric", tools: "get_job_context · save_rubric" },
     { n: "outreach-writer", d: "Invites & rejections", tools: "draft_email ⏸ approval" },
-    { n: "interview-kit-writer", d: "Questions that probe gaps", tools: "save_interview_kit" },
     { n: "pool-researcher", d: "Questions across all CVs", tools: "search_candidate_pool (hybrid)" },
   ]
   return (
@@ -209,7 +208,7 @@ function HarnessDiagram() {
         <div className="flex flex-wrap items-center gap-2">
           <SparklesIcon className="size-4 text-brand" />
           <span className="font-semibold">Orchestrator</span>
-          <span className="text-sm text-muted-foreground">gemini-flash-lite · fallback flash · circuit breaker · call limits</span>
+          <span className="text-sm text-muted-foreground">gemini-flash-lite · multi-model fallback · circuit breaker · call limits</span>
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {["write_todos", "virtual files", "skills/", "memory", "get_job_context", "apply_knockouts", "score_candidates", "move_candidate", "compare_candidates", "remember_preference"].map((t) => (
@@ -218,7 +217,7 @@ function HarnessDiagram() {
         </div>
       </div>
       <div className="mx-auto h-6 w-px bg-border" />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-3">
         {subs.map((s) => (
           <div key={s.n} className="rounded-xl border bg-background p-4">
             <div className="font-mono text-[13px] font-semibold">{s.n}</div>
@@ -230,7 +229,7 @@ function HarnessDiagram() {
       <div className="mt-5 grid gap-3 text-center text-xs text-muted-foreground sm:grid-cols-3">
         <div className="rounded-lg border border-dashed p-3"><b className="text-foreground">Skills</b> · scoring-guide, competency-frameworks, fair-hiring, outreach-style</div>
         <div className="rounded-lg border border-dashed p-3"><b className="text-foreground">Supabase</b> · Postgres + RLS, pgvector, Storage, LangGraph checkpoints</div>
-        <div className="rounded-lg border border-dashed p-3"><b className="text-foreground">Next.js</b> · live SSE trace, approvals, board, compare, admin</div>
+        <div className="rounded-lg border border-dashed p-3"><b className="text-foreground">Next.js</b> · live SSE trace, approvals, swipe deck, admin</div>
       </div>
     </div>
   )

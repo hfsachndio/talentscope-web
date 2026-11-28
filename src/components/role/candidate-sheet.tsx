@@ -1,7 +1,7 @@
 "use client"
 
 import {
-  AlertTriangleIcon, CheckIcon, ClipboardListIcon, CopyIcon, EyeIcon, EyeOffIcon, FileDownIcon, MailIcon, MailXIcon,
+  AlertTriangleIcon, CheckIcon, CopyIcon, EyeIcon, EyeOffIcon, FileDownIcon, MailIcon, MailXIcon,
   MessageSquareQuoteIcon, ShieldCheckIcon, Trash2Icon, XIcon,
 } from "lucide-react"
 import * as React from "react"
@@ -32,14 +32,13 @@ export function CandidateSheet({ id, onClose, rubric, scorecard }:
   useRefreshOnAgent(() => { mutate(); mutateDetail() })
 
   const criteria = rubric?.criteria ?? []
-  const ask = (kind: "invite" | "rejection" | "kit") => {
+  const ask = (kind: "invite" | "rejection") => {
     if (!c) return
-    const msg = kind === "kit"
-      ? `Create an interview kit for candidate ${c.id} (${c.display_name}) using the interview-kit-writer.`
-      : `Draft ${kind === "invite" ? "an interview invitation" : "a rejection"} email for candidate ${c.id} (${c.display_name}) using the outreach-writer.`
-    const label = kind === "kit" ? "Interview kit" : kind === "invite" ? "Draft invitation" : "Draft rejection"
+    const msg = `Draft ${kind === "invite" ? "an interview invitation" : "a rejection"} email for candidate ${c.id} (${c.display_name}) using the outreach-writer.`
+    const label = kind === "invite" ? "Draft invitation" : "Draft rejection"
     start("chat", msg, { label, display: `${label} for ${c.display_name}` })
-    toast.message("Agent started", { description: "Follow it in the console →" })
+    onClose()  // get out of the way: the draft appears in the console for approval
+    toast.message("Drafting the email", { description: "It will appear in the agent console for your approval." })
   }
 
   return (
@@ -70,7 +69,6 @@ export function CandidateSheet({ id, onClose, rubric, scorecard }:
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button size="sm" disabled={busy} onClick={() => ask("invite")}><MailIcon className="size-4" />Draft invite</Button>
                 <Button size="sm" variant="outline" disabled={busy} onClick={() => ask("rejection")}><MailXIcon className="size-4" />Draft rejection</Button>
-                <Button size="sm" variant="outline" disabled={busy} onClick={() => ask("kit")}><ClipboardListIcon className="size-4" />Interview kit</Button>
                 {c.file_path && (
                   <Button size="sm" variant="ghost" onClick={async () => window.open(await db.cvUrl(c.file_path!), "_blank")}><FileDownIcon className="size-4" />Original CV</Button>
                 )}
@@ -137,21 +135,6 @@ export function CandidateSheet({ id, onClose, rubric, scorecard }:
                       </div>
                     ))}
                   </div>
-                </Block>
-              )}
-
-              {detail?.kit && (
-                <Block title="Interview kit" hint={`Generated ${ago(detail.kit.created_at)}`}>
-                  <ol className="space-y-3">
-                    {detail.kit.questions.map((q, i) => (
-                      <li key={i} className="rounded-lg border p-3 text-sm">
-                        <div className="font-medium">{i + 1}. {q.question}</div>
-                        <div className="mt-1 text-xs text-brand">Probes: {q.targets}</div>
-                        <div className="mt-1.5 text-muted-foreground"><b className="text-foreground">Strong answer:</b> {q.good_answer}</div>
-                        {q.follow_up && <div className="mt-1 text-muted-foreground"><b className="text-foreground">Follow-up:</b> {q.follow_up}</div>}
-                      </li>
-                    ))}
-                  </ol>
                 </Block>
               )}
 

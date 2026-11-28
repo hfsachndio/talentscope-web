@@ -8,7 +8,7 @@ import { ThemeToggle } from "@/components/brand/theme-toggle"
 import { agent } from "@/lib/agent"
 import { cn } from "@/lib/utils"
 
-const LINKS = [["/admin", "Health"], ["/admin/runs", "Run explorer"], ["/admin/evals", "Evals"], ["/admin/settings", "Model & prompts"], ["/admin/users", "Users & limits"], ["/admin/audit", "Audit log"]]
+const LINKS = [["/admin", "Health"], ["/admin/runs", "Run explorer"], ["/admin/evals", "Evals"], ["/admin/settings", "Model & limits"], ["/admin/audit", "Audit log"]]
 
 export function AdminNav() {
   const path = usePathname()

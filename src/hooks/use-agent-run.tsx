@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { toast } from "sonner"
+import { mutate as mutateGlobal } from "swr"
 
 import { agent, ApiError } from "@/lib/agent"
 import type { ActionRequest, AgentEvent, Decision, Todo } from "@/lib/types"
@@ -128,7 +129,6 @@ function describeProgress(e: Extract<AgentEvent, { type: "progress" }>): string 
     case "moved": return `${d.candidate} → ${d.stage}`
     case "pool_search": return `“${d.query}” → ${d.hits} candidates`
     case "email_saved": return `${String(d.kind)} email for ${d.candidate} approved & saved`
-    case "kit_saved": return `Interview kit saved (${d.questions} questions)`
     case "memory_saved": return `Remembered: ${d.preference}`
     default: return null
   }
@@ -170,6 +170,7 @@ export function AgentRunProvider({ jobId, children }: { jobId: string; children:
     let local: RunView = { ...EMPTY, kind, label, status: "running", startedAt: Date.now() }
     setView(local)
     let lastNotify = 0
+    let toasted = false
     try {
       await runner((e) => {
         local = reduce(local, e)
@@ -203,6 +204,7 @@ export function AgentRunProvider({ jobId, children }: { jobId: string; children:
         const msg = err instanceof ApiError ? err.message : "Connection to the agent was lost."
         local = { ...local, status: "failed", error: msg }
         toast.error(msg)
+        toasted = true
       }
       setView(local)
       if (chatTurn) setChat((c) => c.map((m) => m.pending ? { ...m, pending: false, text: m.text || `⚠ ${local.error}` } : m))
@@ -212,7 +214,9 @@ export function AgentRunProvider({ jobId, children }: { jobId: string; children:
       setView(local)
       setHistory((h) => [local, ...h].slice(0, 12))
       notify()
+      void mutateGlobal("usage")
       if (local.status === "completed" && kind !== "chat") toast.success(`${label} finished`)
+      if (local.status === "failed" && !toasted && !ctrl.signal.aborted) toast.error(local.error || `${label} failed`)
       if (local.status === "interrupted") toast.message("Waiting for your approval", { description: "Review the draft in the agent console." })
     }
   }, [notify, threadKey])

@@ -19,7 +19,6 @@ const AGENT_COLORS: Record<string, string> = {
   talentscope: "text-teal-300",
   "rubric-builder": "text-sky-300",
   "outreach-writer": "text-violet-300",
-  "interview-kit-writer": "text-amber-300",
   "pool-researcher": "text-emerald-300",
 }
 
@@ -207,7 +206,7 @@ function IdleState() {
         {[
           ["Build rubric", "rubric-builder reads the JD + skills, saves a weighted rubric"],
           ["Screen", "knockouts → blind scoring → evidence check → shortlist"],
-          ["Ask / Draft", "pool-researcher, outreach-writer (pauses for approval), interview-kit-writer"],
+          ["Ask / Draft", "pool-researcher, outreach-writer (pauses for approval)"],
         ].map(([a, b]) => (
           <div key={a} className="rounded-md border border-console-border bg-white/[0.03] p-2.5">
             <div className="font-mono text-teal-300">{a}</div>
