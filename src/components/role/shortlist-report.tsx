@@ -72,7 +72,7 @@ export function ShortlistReport({ jobId }: { jobId: string }) {
                   <td className="py-2.5">{STAGES.find((s) => s.id === c.stage)?.label}</td>
                   <td className="py-2.5 text-xs text-muted-foreground">
                     {c.knockout_passed === false ? `Knocked out: ${c.knockout_reasons.join("; ")}` : c.summary}
-                    {(flags?.get(c.id)?.length ?? 0) > 0 && <div className="mt-1 text-danger">⚑ {flags!.get(c.id)!.map((f) => f.kind.replaceAll("_", " ")).join(", ")}</div>}
+                    {(flags?.get(c.id)?.length ?? 0) > 0 && <div className="mt-1 text-danger">⚑ {Array.from(new Set(flags!.get(c.id)!.map((f) => f.kind.replaceAll("_", " ")))).join(", ")}</div>}
                   </td>
                 </tr>
               ))}
