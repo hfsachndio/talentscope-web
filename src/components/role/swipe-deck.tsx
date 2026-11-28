@@ -63,7 +63,8 @@ export function SwipeDeck({ job, candidates, scorecards, flags, rubric, onOpen, 
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null
       if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable || el.closest("[role=tablist]"))) return
-      if (document.querySelector("[role=dialog]")) return
+      // a sheet, dialog or the guide is open (Radix keeps closing ones in the DOM with data-state=closed)
+      if (document.querySelector('[role=dialog][data-state=open], [role=alertdialog][data-state=open], [aria-label^="Guide:"]')) return
       if (e.key === "ArrowRight" && top) { e.preventDefault(); decide(top, "shortlisted") }
       else if (e.key === "ArrowLeft" && top) { e.preventDefault(); decide(top, "rejected") }
       else if ((e.key === "Backspace" || e.key.toLowerCase() === "z") && history.length) { e.preventDefault(); undo() }
