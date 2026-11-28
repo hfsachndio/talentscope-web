@@ -67,8 +67,10 @@ export function SwipeDeck({ job, candidates, scorecards, flags, rubric, onOpen, 
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null
       if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return
-      // a sheet, dialog or the guide is open (Radix keeps closing ones in the DOM with data-state=closed)
-      if (document.querySelector('[role=dialog][data-state=open], [role=alertdialog][data-state=open], [aria-label^="Guide:"]')) return
+      // a visible sheet, dialog or the guide is open (closing ones linger with data-state=closed, and
+      // pages Next keeps mounted for back navigation are hidden)
+      const blocking = document.querySelectorAll<HTMLElement>('[role=dialog][data-state=open], [role=alertdialog][data-state=open], [aria-label^="Guide:"]')
+      if ([...blocking].some((d) => d.checkVisibility?.() ?? d.offsetParent !== null)) return
       // tabs switch on click only (manual activation), so arrows always belong to the deck
       if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && top) {
         e.preventDefault()

@@ -37,12 +37,12 @@ export function GuestStart({ sample = false, size = "lg", variant = "default", c
     setBusy(role ?? "blank")
     try {
       await ensureSession()
-      if (role) {
-        const res = await agent.loadSample(role)
-        router.push(`/app/roles/${res.job_id}?welcome=1`)
-      } else {
-        router.push("/app")
-      }
+      const dest = role ? `/app/roles/${(await agent.loadSample(role)).job_id}?welcome=1` : "/app"
+      // Next keeps the previous page mounted (hidden) for back navigation: close the modal first so it
+      // doesn't stay "open" behind the workspace (it would trap keys and hide content from screen readers)
+      setPicker(false)
+      setBusy(null)
+      router.push(dest)
       router.refresh()
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not start a session")
