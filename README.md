@@ -1,7 +1,7 @@
-# TalentScope — Web
+# TalentScope: Web
 
-**The recruiter-facing app for TalentScope:** a Next.js workspace where you watch a LangGraph Deep
-Agent turn **any job description** into a rubric, blind-screen CVs with verified evidence, and draft
+**The recruiter facing app for TalentScope:** a Next.js workspace where you watch a LangGraph Deep
+Agent turn **any job description** into a rubric, blind screen CVs with verified evidence, and draft
 outreach that waits for your approval.
 
 [![CI](https://github.com/hfsachndio/talentscope-web/actions/workflows/ci.yml/badge.svg)](https://github.com/hfsachndio/talentscope-web/actions/workflows/ci.yml)
@@ -10,17 +10,17 @@ outreach that waits for your approval.
 
 | | |
 |---|---|
-| **Live** | https://talentscope-web.vercel.app — **Try it with sample CVs** (instant guest workspace, no signup) |
-| **Agent server** | https://github.com/hfsachndio/talentscope-agent — harness design, API, evals |
+| **Live** | https://talentscope-web.vercel.app, **Try it with sample CVs** → **Full demo workspace** (instant guest workspace, no signup) |
+| **Agent server** | https://github.com/hfsachndio/talentscope-agent, harness design, API, evals |
 | **Written note** | [NOTE.md](https://github.com/hfsachndio/talentscope-agent/blob/main/NOTE.md) |
 
-## Two-minute tour (for reviewers)
+## Two minute tour (for reviewers)
 
-1. Open the live URL → **Try it with sample CVs** and pick a role: **Customer Success Manager**,
-   **Registered Nurse — ICU** or **Senior Accountant**. Each has five fictional CVs with deliberate
-   edge cases (keyword-stuffers, overlapping dates, missing certifications, long notice periods).
+1. Open the live URL → **Try it with sample CVs** → **Full demo workspace**. You get four ready roles, one at every step: a new role with only a job description, ready for a rubric and your own CVs (Primary School Teacher), a role with a rubric and five CVs waiting to be screened (Senior Accountant), a fully screened role with scorecards ready to swipe (Customer Success Manager, opened first), and a finished role with a shortlist, rejections and an approved invite (ICU Nurse). A few recruiter preferences are saved in Memory so the agent has something to follow. Or pick a single sample role: **Customer Success Manager**,
+   **Registered Nurse, ICU** or **Senior Accountant**. Each has five fictional CVs with deliberate
+   edge cases (keyword stuffers, overlapping dates, missing certifications, long notice periods).
    Or **Start with your own role** and paste any job description.
-2. **Build rubric** → watch the orchestrator delegate to the `rubric-builder` sub-agent in the
+2. **Build rubric** → watch the orchestrator delegate to the `rubric-builder` subagent in the
    console on the right; the rubric uses the role's own vocabulary.
 3. **Screen candidates** → knockouts, then blind parallel scoring with live progress
    ("2 unverifiable quotes rejected"), then the shortlist and summary.
@@ -28,23 +28,23 @@ outreach that waits for your approval.
    **fairness receipt** (toggle the blind CV the AI actually scored).
 5. **Draft invite** → the agent pauses; **approve or edit** the email in the console; the run resumes.
 6. Open **Shortlist** and swipe through the candidate cards (→ shortlist, ← reject, Z undo), try **Ask the agent**, and open the **Shortlist report** (PDF/CSV).
-7. **Admin** (read-only for reviewers): health charts, run explorer with replayable traces, and
+7. **Admin** (read only for reviewers): health charts, run explorer with full traces, and
    **Run eval suite**.
 
 ## What's in the box
 
-* **Landing** — product story, harness diagram, one-click guest start.
-* **Auth** — Supabase anonymous sign-in for instant guests; email accounts; guests can upgrade
+* **Landing**: product story, harness diagram, one click guest start.
+* **Auth**: Supabase anonymous sign in for instant guests; email accounts; guests can upgrade
   in place without losing work. Session refresh and route protection in `src/proxy.ts`
   (Next 16's replacement for middleware).
-* **3-pane workspace** — roles sidebar · candidates / shortlist (swipe deck) / ask the agent / rubric · live
-  **agent console** (dark in both themes) showing plan, nested sub-agent/tool trace with args and
-  results, streamed answer, approval card and per-run usage.
-* **Swipe deck** — one card per screened candidate: match score, total and relevant experience,
-  notice period, non-negotiables (knockout checks + must-have evidence), strengths, gaps and flags.
+* **Three pane workspace**: roles sidebar · candidates / shortlist (swipe deck) / ask the agent / rubric · live
+  **agent console** (dark in both themes) showing plan, nested subagent and tool trace with args and
+  results, streamed answer, approval card and per run usage. Drag its edge to resize it, or pop it out into a floating window you can move and resize, then dock it again; the layout is remembered.
+* **Swipe deck**: one card per screened candidate: match score, total and relevant experience,
+  notice period, non negotiables (knockout checks + must have evidence), strengths, gaps and flags.
   Drag, arrow keys or buttons to shortlist / reject, with undo.
-* **First-run guide** — a spotlight tour of the workspace on the first visit, reopenable from `?`.
-* **Admin** — health dashboard (Recharts), run explorer + trace replay, eval suite, model & prompt
+* **First run guide**: a spotlight tour of the workspace on the first visit, reopenable from `?`.
+* **Admin**: health dashboard (Recharts), run explorer with trace view, eval suite, model & prompt
   settings, usage limits, audit log.
 * **Light & dark** themes, responsive down to mobile (console becomes a sheet).
 
@@ -58,18 +58,18 @@ src/
     app/                  workspace: overview, roles/[id], roles/[id]/report, roles/new, memory
     admin/                health, runs, runs/[id], evals, settings, audit
   components/
-    agent/                agent console, approval card, safe markdown renderer
+    agent/                agent console, resizable dock and floating window, approval card, markdown renderer
     role/                 candidate table & sheet, swipe deck, ask, rubric editor, uploads, report
     admin/ app/ brand/    shells, nav, stat tiles, logo, theme
     ui/                   shadcn/ui (new-york) primitives
-  hooks/use-agent-run.tsx SSE event reducer → console view model, chat, approvals, replay
+  hooks/use-agent-run.tsx SSE event reducer → console view model, chat, approvals, trace view
   lib/
     agent.ts              typed API client + SSE stream parser (fetch + ReadableStream)
     data.ts               SWR hooks over Supabase (RLS) + mutations
     supabase/             browser/server clients
 ```
 
-**Data flow.** Reads and simple writes go straight from the browser to Supabase under row-level
+**Data flow.** Reads and simple writes go straight from the browser to Supabase under row level
 security (jobs, stage moves, rubric edits, memory). Anything involving the model goes to the agent
 server with the user's Supabase JWT and comes back as a stream of typed events, which
 `use-agent-run` reduces into the console's view model (plan, nested trace, notes, answer, interrupt,
@@ -89,11 +89,11 @@ npm run dev
 |---|---|
 | `npm run lint` | ESLint (Next + React Compiler rules) |
 | `npm run typecheck` | `next typegen` + `tsc --noEmit` |
-| `npm test` | Vitest — SSE reducer, markdown sanitising, formatting |
-| `npm run test:e2e` | Playwright against a deployed URL — landing, auth redirect, API health, full guest flow (sample role → tabs → candidate → fairness receipt → admin) |
+| `npm test` | Vitest, SSE reducer, markdown sanitising, formatting |
+| `npm run test:e2e` | Playwright against a deployed URL, landing, auth redirect, API health, full guest flow (sample role → tabs → candidate → fairness receipt → admin) |
 
 CI runs lint/typecheck/unit/build on every push; Playwright runs on every successful production
 deployment and nightly.
 
 ---
-Built by **Hafsah Zulfiqar** for the Z360 AI Solutions Engineer take-home.
+Built by **Hafsah Zulfiqar** for the Z360 AI Solutions Engineer take home assignment.
