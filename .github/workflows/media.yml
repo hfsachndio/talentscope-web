@@ -1,0 +1,36 @@
+# Records the live site for portfolio media. Manual only; pushes raw footage to the media-raw branch.
+name: Media capture
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: node scripts/media/capture.mjs
+      - name: Encode footage
+        working-directory: media-out
+        run: |
+          ffmpeg -v error -y -f concat -safe 0 -i frames.txt -vf "scale=1920:1080:flags=lanczos,fps=30,format=yuv420p" -c:v libx264 -preset slow -crf 16 raw.mp4
+          rm -rf frames frames.txt
+          ls -la . screenshots
+      - name: Push to media-raw
+        working-directory: media-out
+        run: |
+          git init -q -b media-raw
+          git config user.name "Hafsah Zulfiqar"
+          git config user.email "171847490+hfsachndio@users.noreply.github.com"
+          git add -A
+          git commit -qm "Raw media capture"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" media-raw
