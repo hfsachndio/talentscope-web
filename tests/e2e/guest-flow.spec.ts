@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }, info) => {
 test("guest can load the sample role and explore the workspace", async ({ page }) => {
   await page.goto("/")
   await page.getByRole("button", { name: /Try it with sample CVs/ }).first().click()
-  await expect(page.getByText("Pick a sample role")).toBeVisible()
+  await expect(page.getByRole("dialog", { name: "Pick a sample role" })).toBeVisible()
   await page.locator('[data-sample="customer-success"]').click()
   await expect(page).toHaveURL(/\/app\/roles\/[0-9a-f-]+/, { timeout: 30_000 })
 

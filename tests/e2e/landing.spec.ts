@@ -5,7 +5,7 @@ test("landing explains the product and offers a no-signup path", async ({ page }
   await expect(page.getByRole("heading", { level: 1 })).toContainText("shortlist you can")
   await expect(page.getByRole("button", { name: /Try it with sample CVs/ }).first()).toBeVisible()
   await expect(page.getByText("A real agent harness")).toBeVisible()
-  for (const sub of ["rubric-builder", "outreach-writer", "pool-researcher"]) {
+  for (const sub of ["Rubric builder", "Outreach writer", "Pool researcher"]) {
     await expect(page.getByText(sub, { exact: true }).first()).toBeVisible()
   }
 })
