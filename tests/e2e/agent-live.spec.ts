@@ -47,7 +47,17 @@ test("ICU nurse: rubric in clinical vocabulary → blind screening → evidence-
   await expect(card).toContainText("Grace Okonkwo")
   await expect(card).toContainText("Non-negotiables")
   await expect(page.getByTestId("swipe-deck")).toBeFocused()
+  const state = () => page.evaluate(() => JSON.stringify({
+    card: document.querySelector("[data-testid=swipe-card]")?.getAttribute("aria-label"),
+    dialogs: [...document.querySelectorAll("[role=dialog],[role=alertdialog],[aria-label^='Guide:']")].map((d) => `${d.getAttribute("role")}:${d.getAttribute("data-state")}:${(d.getAttribute("aria-label") ?? d.textContent ?? "").slice(0, 40)}`),
+    active: `${document.activeElement?.tagName}:${document.activeElement?.getAttribute("data-testid")}`,
+    toasts: [...document.querySelectorAll("[data-sonner-toast]")].map((t) => (t.textContent ?? "").slice(0, 60)),
+  }))
+  console.log("before swipe", await state())
+  page.on("console", (m) => { if (m.type() === "error") console.log("browser error:", m.text()) })
   await page.keyboard.press("ArrowRight")
+  await page.waitForTimeout(1500)
+  console.log("after swipe", await state())
   await expect(card).not.toContainText("Grace Okonkwo")
   await page.getByRole("button", { name: "Undo" }).click()
   await expect(card).toContainText("Grace Okonkwo")
