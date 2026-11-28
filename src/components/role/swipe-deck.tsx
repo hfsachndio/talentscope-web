@@ -81,7 +81,7 @@ export function SwipeDeck({ job, candidates, scorecards, flags, rubric, onOpen, 
           <span className="hidden sm:inline">← reject · → shortlist · Z undo · Enter details</span>
         </div>
 
-        <div className="relative h-[580px] w-full max-w-[460px]">
+        <div className="relative h-[540px] w-full max-w-[460px] sm:h-[580px]">
           {deck.length === 0 ? (
             <EmptyDeck unscreened={unscreened} onScreen={onScreen} canScreen={canScreen} shortlisted={shortlisted.length} jobId={job.id} />
           ) : (
