@@ -66,11 +66,15 @@ export function SwipeDeck({ job, candidates, scorecards, flags, rubric, onOpen, 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null
-      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable || el.closest("[role=tablist]"))) return
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return
       // a sheet, dialog or the guide is open (Radix keeps closing ones in the DOM with data-state=closed)
       if (document.querySelector('[role=dialog][data-state=open], [role=alertdialog][data-state=open], [aria-label^="Guide:"]')) return
-      if (e.key === "ArrowRight" && top) { e.preventDefault(); decide(top, "shortlisted") }
-      else if (e.key === "ArrowLeft" && top) { e.preventDefault(); decide(top, "rejected") }
+      // tabs switch on click only (manual activation), so arrows always belong to the deck
+      if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && top) {
+        e.preventDefault()
+        root.current?.focus({ preventScroll: true })
+        decide(top, e.key === "ArrowRight" ? "shortlisted" : "rejected")
+      }
       else if ((e.key === "Backspace" || e.key.toLowerCase() === "z") && history.length) { e.preventDefault(); undo() }
       else if (e.key === "Enter" && top) onOpen(top.id)
     }
