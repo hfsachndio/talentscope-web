@@ -14,6 +14,10 @@ outreach that waits for your approval.
 | **Agent server** | https://github.com/hfsachndio/talentscope-agent, harness design, API, evals |
 | **Written note** | [NOTE.md](https://github.com/hfsachndio/talentscope-agent/blob/main/NOTE.md) |
 
+![TalentScope](docs/media/TalentScope-overview.jpg)
+
+**Demo video (1 min 50 s):** [docs/media/TalentScope-demo.mp4](docs/media/TalentScope-demo.mp4), recorded on the live site with real Gemini runs.
+
 ## Two minute tour (for reviewers)
 
 1. Open the live URL → **Try it with sample CVs** → **Full demo workspace**. You get four ready roles, one at every step: a new role with only a job description, ready for a rubric and your own CVs (Primary School Teacher), a role with a rubric and five CVs waiting to be screened (Senior Accountant), a fully screened role with scorecards ready to swipe (Customer Success Manager, opened first), and a finished role with a shortlist, rejections and an approved invite (ICU Nurse). A few recruiter preferences are saved in Memory so the agent has something to follow. Or pick a single sample role: **Customer Success Manager**,
@@ -30,6 +34,22 @@ outreach that waits for your approval.
 6. Open **Shortlist** and swipe through the candidate cards (→ shortlist, ← reject, Z undo), try **Ask the agent**, and open the **Shortlist report** (PDF/CSV).
 7. **Admin** (read only for reviewers): health charts, run explorer with full traces, and
    **Run eval suite**.
+
+## Screenshots
+
+| Every score quotes the CV, scored blind | Swipe to shortlist: one compact card per candidate |
+| --- | --- |
+| ![Scorecard](docs/screenshots/05-scorecard.jpg) | ![Swipe deck](docs/screenshots/07-swipe-card.jpg) |
+| **Deep Agent live: plan, subagent and tool calls** | **Ask the agent: pool researcher with citations** |
+| ![Live console](docs/screenshots/10-console-live.jpg) | ![Ask the agent](docs/screenshots/13-ask-agent.jpg) |
+| **Ranked candidates with code checked knockouts** | **Rubric with weights, must haves and hard rules** |
+| ![Candidates](docs/screenshots/04-candidates.jpg) | ![Rubric](docs/screenshots/12-rubric-built.jpg) |
+| **Outreach saved only after human approval** | **Agent console pops out and docks back** |
+| ![Approved email](docs/screenshots/14-approved-email.jpg) | ![Console pop out](docs/screenshots/08-console-popout.jpg) |
+| **Admin health: runs, latency, fallbacks** | **Run trace: every step of every run** |
+| ![Admin health](docs/screenshots/15-admin-health.jpg) | ![Run trace](docs/screenshots/16-run-trace.jpg) |
+| **Eval suite: 93% band accuracy, 100% knockouts** | **Landing page** |
+| ![Evals](docs/screenshots/17-evals.jpg) | ![Landing](docs/screenshots/01-landing.jpg) |
 
 ## What's in the box
 
