@@ -176,7 +176,7 @@ await step("admin", async () => {
   await page.locator("tbody tr").first().waitFor()
   await wait(1500)
   mark("runs")
-  await page.locator("tbody tr").first().click()
+  await page.locator('tbody a[href^="/admin/runs/"]').first().click()
   await page.waitForURL(/\/admin\/runs\/.+/)
   await wait(3000)
   await shot("16-run-trace")
