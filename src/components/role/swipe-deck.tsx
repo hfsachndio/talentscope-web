@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button"
 import { db } from "@/lib/data"
 import { type CheckStatus, SWIPE_THRESHOLD, buildDeck, knockoutRequirements, mustHaves, swipeDecision, years } from "@/lib/deck"
 import type { Candidate, Job, RedFlag, Rubric, Scorecard, Stage } from "@/lib/types"
+import { initials } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 type Decision = "shortlisted" | "rejected"
@@ -85,49 +86,47 @@ export function SwipeDeck({ job, candidates, scorecards, flags, rubric, onOpen, 
   }, [top, history.length, decide, undo, onOpen])
 
   return (
-    <div ref={root} tabIndex={-1} data-testid="swipe-deck" className="mx-auto grid max-w-5xl gap-6 outline-none lg:grid-cols-[minmax(0,1fr)_260px]">
-      <div className="flex flex-col items-center">
-        <div className="mb-3 flex w-full max-w-[460px] items-center justify-between text-xs text-muted-foreground">
-          <span>{deck.length ? `${deck.length} to review` : "Queue empty"}</span>
-          <span className="hidden sm:inline">← reject · → shortlist · Z undo · Enter details</span>
-        </div>
-
-        <div className="relative h-[540px] w-full max-w-[460px] sm:h-[580px]">
-          {deck.length === 0 ? (
-            <EmptyDeck unscreened={unscreened} onScreen={onScreen} canScreen={canScreen} shortlisted={shortlisted.length} jobId={job.id} />
-          ) : (
-            deck.slice(0, 3).reverse().map((c) => {
-              const depth = deck.indexOf(c)
-              return (
-                <SwipeCard
-                  key={c.id} c={c} depth={depth} job={job} rubric={rubric} sc={scorecards?.get(c.id)} flags={flags?.get(c.id) ?? []}
-                  leaving={leaving?.id === c.id ? leaving.dir : 0}
-                  onDecide={(s) => decide(c, s)} onOpen={() => onOpen(c.id)}
-                />
-              )
-            })
-          )}
-        </div>
-
-        <div className="mt-5 flex items-center gap-4">
-          <Button size="icon" variant="outline" aria-label="Reject" disabled={!top} onClick={() => top && decide(top, "rejected")}
-                  className="size-14 rounded-full border-danger/40 text-danger hover:bg-danger/10 hover:text-danger"><XIcon className="size-6" /></Button>
-          <Button size="icon" variant="outline" aria-label="Undo" disabled={!history.length} onClick={undo}
-                  className="size-11 rounded-full"><Undo2Icon className="size-4" /></Button>
-          <Button size="icon" variant="outline" aria-label="Shortlist" disabled={!top} onClick={() => top && decide(top, "shortlisted")}
-                  className="size-14 rounded-full border-success/40 text-success hover:bg-success/10 hover:text-success"><HeartIcon className="size-6" /></Button>
-        </div>
+    <div ref={root} tabIndex={-1} data-testid="swipe-deck" className="mx-auto flex max-w-2xl flex-col items-center outline-none">
+      <div className="mb-3 flex w-full items-center justify-between text-xs text-muted-foreground">
+        <span>{deck.length ? `${deck.length} to review` : "Queue empty"}</span>
+        <span className="hidden sm:inline">← reject · → shortlist · Z undo · Enter opens the scorecard</span>
       </div>
 
-      <aside className="space-y-4">
+      <div className="relative h-[400px] w-full sm:h-[330px]">
+        {deck.length === 0 ? (
+          <EmptyDeck unscreened={unscreened} onScreen={onScreen} canScreen={canScreen} shortlisted={shortlisted.length} jobId={job.id} />
+        ) : (
+          deck.slice(0, 3).reverse().map((c) => {
+            const depth = deck.indexOf(c)
+            return (
+              <SwipeCard
+                key={c.id} c={c} depth={depth} job={job} rubric={rubric} sc={scorecards?.get(c.id)} flags={flags?.get(c.id) ?? []}
+                leaving={leaving?.id === c.id ? leaving.dir : 0}
+                onDecide={(s) => decide(c, s)} onOpen={() => onOpen(c.id)}
+              />
+            )
+          })
+        )}
+      </div>
+
+      <div className="mt-6 flex items-center gap-4">
+        <Button size="icon" variant="outline" aria-label="Reject" disabled={!top} onClick={() => top && decide(top, "rejected")}
+                className="size-14 rounded-full border-danger/40 text-danger hover:bg-danger/10 hover:text-danger"><XIcon className="size-6" /></Button>
+        <Button size="icon" variant="outline" aria-label="Undo" disabled={!history.length} onClick={undo}
+                className="size-11 rounded-full"><Undo2Icon className="size-4" /></Button>
+        <Button size="icon" variant="outline" aria-label="Shortlist" disabled={!top} onClick={() => top && decide(top, "shortlisted")}
+                className="size-14 rounded-full border-success/40 text-success hover:bg-success/10 hover:text-success"><HeartIcon className="size-6" /></Button>
+      </div>
+
+      <div className="mt-6 grid w-full gap-3 sm:grid-cols-2">
         <Tally title="Shortlisted" tone="success" people={shortlisted} onOpen={onOpen} />
         <Tally title="Rejected" tone="danger" people={rejected} onOpen={onOpen} />
-        {shortlisted.length > 0 && (
-          <Button variant="outline" size="sm" className="w-full" asChild>
-            <Link href={`/app/roles/${job.id}/report`}><FileBarChartIcon className="size-4" />Shortlist report</Link>
-          </Button>
-        )}
-      </aside>
+      </div>
+      {shortlisted.length > 0 && (
+        <Button variant="outline" size="sm" className="mt-3" asChild>
+          <Link href={`/app/roles/${job.id}/report`}><FileBarChartIcon className="size-4" />Shortlist report</Link>
+        </Button>
+      )}
     </div>
   )
 }
@@ -146,7 +145,7 @@ function SwipeCard({ c, depth, job, rubric, sc, flags, leaving, onDecide, onOpen
   const like = Math.max(0, Math.min(1, x / SWIPE_THRESHOLD))
   const nope = Math.max(0, Math.min(1, -x / SWIPE_THRESHOLD))
   const knock = knockoutRequirements(c, job.knockouts)
-  const musts = mustHaves(rubric?.criteria, sc).slice(0, 5)
+  const musts = mustHaves(rubric?.criteria, sc)
   const serious = flags.filter((f) => f.severity !== "low")
 
   return (
@@ -187,74 +186,56 @@ function SwipeCard({ c, depth, job, rubric, sc, flags, leaving, onDecide, onOpen
       <div className="pointer-events-none absolute top-6 left-6 z-10 -rotate-12 rounded-lg border-4 border-success px-3 py-1 text-2xl font-black tracking-wider text-success" style={{ opacity: like }}>SHORTLIST</div>
       <div className="pointer-events-none absolute top-6 right-6 z-10 rotate-12 rounded-lg border-4 border-danger px-3 py-1 text-2xl font-black tracking-wider text-danger" style={{ opacity: nope }}>REJECT</div>
 
-      {/* header */}
-      <div className="flex items-start gap-4 border-b bg-gradient-to-br from-brand-soft/60 to-transparent p-5">
+      <div className="flex items-start gap-4 p-5 pb-3">
+        <div className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-soft font-semibold text-brand">{initials(c.display_name)}</div>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-lg font-semibold">{c.display_name}</div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
-            {c.facts?.current_title && <span className="flex items-center gap-1"><BriefcaseIcon className="size-3.5" />{c.facts.current_title}</span>}
+          <div className="flex items-center gap-2">
+            <span className="truncate text-lg font-semibold">{c.display_name}</span>
+            <RecBadge rec={c.recommendation} />
+          </div>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
+            {c.facts?.current_title && <span className="flex min-w-0 items-center gap-1"><BriefcaseIcon className="size-3.5 shrink-0" /><span className="truncate">{c.facts.current_title}</span></span>}
             {c.facts?.location && <span className="flex items-center gap-1"><MapPinIcon className="size-3.5" />{c.facts.location}</span>}
           </div>
-          <div className="mt-2"><RecBadge rec={c.recommendation} /></div>
         </div>
         <div className="text-center">
-          <ScoreRing score={c.score} size={68} />
-          <div className="mt-1 text-[11px] text-muted-foreground">match</div>
+          <ScoreRing score={c.score} size={56} />
+          <div className="mt-0.5 text-[11px] text-muted-foreground">match</div>
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
-        {/* experience tiles */}
-        <div className="grid grid-cols-3 gap-2">
-          <Tile icon={BriefcaseIcon} label="Total experience" value={years(c.facts?.years_experience)} />
-          <Tile icon={TargetIcon} label="Relevant" value={years(sc?.relevant_years)} />
-          <Tile icon={ClockIcon} label="Notice" value={c.facts?.notice_period_weeks != null ? `${c.facts.notice_period_weeks} wks` : "—"} />
-        </div>
-        {sc?.relevant_summary && <p className="line-clamp-2 text-xs text-muted-foreground">{sc.relevant_summary}</p>}
-
-        {/* non-negotiables */}
-        <section>
-          <h4 className="mb-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">Non-negotiables</h4>
-          <ul className="space-y-1 text-sm">
-            {knock.map((k) => <Req key={k.label} status={k.status} label={k.label} detail={k.detail} />)}
-            {musts.map((m) => <Req key={m.label} status={m.status} label={m.label} detail={`${m.score}/5 evidence`} />)}
-            {knock.length + musts.length === 0 && <li className="text-xs text-muted-foreground">No hard requirements or must-haves set.</li>}
-          </ul>
-        </section>
-
-        {/* strengths & gaps */}
-        {sc && (sc.strengths.length > 0 || sc.gaps.length > 0) && (
-          <div className="grid grid-cols-2 gap-3 text-xs">
-            <div>
-              <div className="mb-1 font-medium text-success">Strengths</div>
-              <ul className="space-y-0.5 text-muted-foreground">{sc.strengths.slice(0, 2).map((s) => <li key={s} className="line-clamp-2">+ {s}</li>)}</ul>
-            </div>
-            <div>
-              <div className="mb-1 font-medium text-danger">Gaps</div>
-              <ul className="space-y-0.5 text-muted-foreground">{sc.gaps.slice(0, 2).map((s) => <li key={s} className="line-clamp-2">− {s}</li>)}</ul>
-            </div>
-          </div>
-        )}
+      <div className="flex flex-wrap gap-2 px-5">
+        <Chip icon={BriefcaseIcon}>{years(c.facts?.years_experience)} total</Chip>
+        <Chip icon={TargetIcon} title={sc?.relevant_summary ?? undefined}>{years(sc?.relevant_years)} relevant</Chip>
+        <Chip icon={ClockIcon}>{c.facts?.notice_period_weeks != null ? `${c.facts.notice_period_weeks} wks notice` : "notice not stated"}</Chip>
+        {serious.length > 0 ? <Chip icon={AlertTriangleIcon} tone="danger">{serious.length} red flag{serious.length === 1 ? "" : "s"}</Chip>
+          : <Chip icon={CheckIcon} tone="success">no red flags</Chip>}
       </div>
 
-      <div className="flex items-center justify-between border-t px-5 py-3 text-xs">
-        {serious.length ? (
-          <span className="flex items-center gap-1.5 text-danger"><AlertTriangleIcon className="size-3.5" />{serious.length} red flag{serious.length === 1 ? "" : "s"} to check</span>
-        ) : flags.length ? (
-          <span className="flex items-center gap-1.5 text-muted-foreground"><AlertTriangleIcon className="size-3.5" />{flags.length} minor flag{flags.length === 1 ? "" : "s"}</span>
-        ) : <span className="text-muted-foreground">No red flags</span>}
-        <button type="button" onClick={onOpen} className="font-medium text-brand hover:underline">Full scorecard →</button>
+      <div className="mt-3 flex-1 px-5">
+        <div className="mb-1.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Non negotiables</div>
+        <ul className="grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
+          {[...knock, ...musts].slice(0, 6).map((k) => <Req key={k.label} status={k.status} label={k.label} detail={k.detail} />)}
+          {knock.length + musts.length === 0 && <li className="text-xs text-muted-foreground">No hard requirements or must haves set.</li>}
+        </ul>
+      </div>
+
+      <div className="flex items-center justify-between gap-3 border-t px-5 py-2.5 text-xs">
+        <span className="min-w-0 truncate text-muted-foreground">
+          {sc?.strengths[0] ? <><span className="font-medium text-success">+ </span>{sc.strengths[0]}</> : c.summary}
+        </span>
+        <button type="button" onClick={onOpen} className="shrink-0 font-medium text-brand hover:underline">Full scorecard →</button>
       </div>
     </div>
   )
 }
 
-function Tile({ icon: Icon, label, value }: { icon: React.ComponentType<{ className?: string }>; label: string; value: string }) {
+function Chip({ icon: Icon, tone, title, children }: { icon: React.ComponentType<{ className?: string }>; tone?: "success" | "danger"; title?: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border bg-muted/30 px-2.5 py-2">
-      <div className="flex items-center gap-1 text-[11px] text-muted-foreground"><Icon className="size-3" />{label}</div>
-      <div className="mt-0.5 font-mono text-base font-semibold tabular-nums">{value}</div>
-    </div>
+    <span title={title} className={cn("flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
+                                      tone === "danger" ? "border-danger/30 bg-danger/10 text-danger" : tone === "success" ? "border-success/30 bg-success/10 text-success" : "bg-muted/40")}>
+      <Icon className="size-3.5" />{children}
+    </span>
   )
 }
 
@@ -263,10 +244,10 @@ function Req({ status, label, detail }: { status: CheckStatus; label: string; de
     : status === "fail" ? <XIcon className="size-3.5 text-danger" />
     : <CircleHelpIcon className="size-3.5 text-warning" />
   return (
-    <li className="flex items-center gap-2" title={detail}>
+    <li className="flex min-w-0 items-center gap-2" title={detail}>
       <span className="shrink-0">{icon}</span>
       <span className="truncate">{label}</span>
-      {detail && <span className="ml-auto shrink-0 truncate pl-2 text-xs text-muted-foreground" style={{ maxWidth: "45%" }}>{detail}</span>}
+
     </li>
   )
 }

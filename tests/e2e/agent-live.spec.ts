@@ -45,7 +45,7 @@ test("ICU nurse: rubric in clinical vocabulary → blind screening → evidence-
   await page.getByRole("tab", { name: /Shortlist/ }).click()
   const card = page.getByTestId("swipe-card")
   await expect(card).toContainText("Grace Okonkwo")
-  await expect(card).toContainText("Non-negotiables")
+  await expect(card).toContainText("Non negotiables")
   await expect(page.getByTestId("swipe-deck")).toBeFocused()
   await page.keyboard.press("ArrowRight")
   await expect(card).not.toContainText("Grace Okonkwo")
