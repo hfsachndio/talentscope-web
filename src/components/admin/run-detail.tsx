@@ -25,8 +25,8 @@ function Inner({ id }: { id: string }) {
   const r = data.run
   const timeline = data.events.filter((e) => e.type === "tool_end" || e.type === "agent_end").length
   return (
-    <div className="grid gap-6 p-6 xl:grid-cols-[1fr_460px]">
-      <div className="space-y-4">
+    <div className="grid gap-6 p-6 xl:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="min-w-0 space-y-4">
         <Button asChild variant="ghost" size="sm" className="-ml-2"><Link href="/admin/runs"><ArrowLeftIcon className="size-4" />All runs</Link></Button>
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-lg font-semibold capitalize">{String(r.kind)} run</h2>
@@ -43,7 +43,7 @@ function Inner({ id }: { id: string }) {
         {r.error ? <pre className="overflow-auto rounded-lg border border-danger/30 bg-danger/8 p-3 text-xs whitespace-pre-wrap text-danger">{String(r.error)}</pre> : null}
         <div className="rounded-xl border bg-card p-4 text-sm">
           <div className="mb-2 font-medium">Raw events ({data.events.length})</div>
-          <pre className="max-h-[480px] overflow-auto rounded-md bg-muted/50 p-3 font-mono text-[11px]">{data.events.map((e) => JSON.stringify(e)).join("\n")}</pre>
+          <pre className="max-h-[480px] max-w-full overflow-auto rounded-md bg-muted/50 p-3 font-mono text-[11px]">{data.events.map((e) => JSON.stringify(e)).join("\n")}</pre>
         </div>
       </div>
       <div className="h-[calc(100dvh-14rem)] min-h-[520px] overflow-hidden rounded-xl border border-console-border"><AgentConsole /></div>

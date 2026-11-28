@@ -53,7 +53,7 @@ export function RubricPanel({ job, rubric }: { job: Job; rubric: Rubric | null |
   }
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
           <div>
