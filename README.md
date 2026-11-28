@@ -1,3 +1,94 @@
 # TalentScope — Web
 
-Next.js + Tailwind + shadcn/ui frontend for the TalentScope Deep Agent. Full docs coming with the first release.
+**The recruiter-facing app for TalentScope:** a Next.js workspace where you watch a LangGraph Deep
+Agent build a rubric, blind-screen CVs with verified evidence, and draft outreach that waits for your
+approval.
+
+[![CI](https://github.com/hfsachndio/talentscope-web/actions/workflows/ci.yml/badge.svg)](https://github.com/hfsachndio/talentscope-web/actions/workflows/ci.yml)
+[![E2E](https://github.com/hfsachndio/talentscope-web/actions/workflows/e2e.yml/badge.svg)](https://github.com/hfsachndio/talentscope-web/actions/workflows/e2e.yml)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-black) ![Tailwind 4](https://img.shields.io/badge/Tailwind-4-38bdf8) ![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-new--york-111)
+
+| | |
+|---|---|
+| **Live** | https://talentscope-web.vercel.app — **Try it with sample CVs** (instant guest workspace, no signup) |
+| **Agent server** | https://github.com/hfsachndio/talentscope-agent — harness design, API, evals |
+| **Written note** | [NOTE.md](https://github.com/hfsachndio/talentscope-agent/blob/main/NOTE.md) |
+
+## Two-minute tour (for reviewers)
+
+1. Open the live URL → **Try it with sample CVs**. You get a private guest workspace with a fictional
+   *AI Solutions Engineer* role and six CVs (strong fit, generalist, keyword-stuffer, overlapping
+   dates, two knockout failures, promising junior).
+2. **Build rubric** → watch the orchestrator delegate to the `rubric-builder` sub-agent in the
+   console on the right.
+3. **Screen 4 candidates** → knockouts, then blind parallel scoring with live progress
+   ("3 unverifiable quotes rejected"), then the shortlist and summary.
+4. Click a candidate → scorecard with **verbatim CV evidence**, red flags, timeline, and the
+   **fairness receipt** (toggle the blind CV the AI actually scored).
+5. **Draft invite** → the agent pauses; **approve or edit** the email in the console; the run resumes.
+6. Try **Ask the pool**, **Compare**, **Pipeline** (drag & drop) and the **Shortlist report** (PDF/CSV).
+7. **Admin** (read-only for reviewers): health charts, run explorer with replayable traces, and
+   **Run eval suite**.
+
+## What's in the box
+
+* **Landing** — product story, harness diagram, one-click guest start.
+* **Auth** — Supabase anonymous sign-in for instant guests; email accounts; guests can upgrade
+  in place without losing work. Session refresh and route protection in `src/proxy.ts`
+  (Next 16's replacement for middleware).
+* **3-pane workspace** — roles sidebar · candidates/pipeline/compare/ask/rubric/activity · live
+  **agent console** (dark in both themes) showing plan, nested sub-agent/tool trace with args and
+  results, streamed answer, approval card and per-run usage.
+* **Admin** — health dashboard (Recharts), run explorer + trace replay, eval suite, model & prompt
+  settings, usage limits, users, audit log.
+* **Light & dark** themes, responsive down to mobile (console becomes a sheet).
+
+## How it's built
+
+```
+src/
+  app/                    routes (App Router, Cache Components / PPR)
+    page.tsx              landing
+    login/ auth/callback/ auth
+    app/                  workspace: overview, roles/[id], roles/[id]/report, roles/new, memory
+    admin/                health, runs, runs/[id], evals, settings, users, audit
+  components/
+    agent/                agent console, approval card, safe markdown renderer
+    role/                 candidate table & sheet, pipeline board, compare, ask, rubric editor, uploads
+    admin/ app/ brand/    shells, nav, stat tiles, logo, theme
+    ui/                   shadcn/ui (new-york) primitives
+  hooks/use-agent-run.tsx SSE event reducer → console view model, chat, approvals, replay
+  lib/
+    agent.ts              typed API client + SSE stream parser (fetch + ReadableStream)
+    data.ts               SWR hooks over Supabase (RLS) + mutations
+    supabase/             browser/server clients
+```
+
+**Data flow.** Reads and simple writes go straight from the browser to Supabase under row-level
+security (jobs, stage moves, rubric edits, memory). Anything involving the model goes to the agent
+server with the user's Supabase JWT and comes back as a stream of typed events, which
+`use-agent-run` reduces into the console's view model (plan, nested trace, notes, answer, interrupt,
+usage). When tools finish, the workspace revalidates so the board updates while the agent works.
+
+## Develop
+
+```bash
+npm install
+cp .env.example .env.local   # Supabase URL + publishable key; agent URL
+npm run dev
+```
+
+## Quality gates
+
+| | |
+|---|---|
+| `npm run lint` | ESLint (Next + React Compiler rules) |
+| `npm run typecheck` | `next typegen` + `tsc --noEmit` |
+| `npm test` | Vitest — SSE reducer, markdown sanitising, formatting |
+| `npm run test:e2e` | Playwright against a deployed URL — landing, auth redirect, API health, full guest flow (sample role → tabs → candidate → fairness receipt → admin) |
+
+CI runs lint/typecheck/unit/build on every push; Playwright runs on every successful production
+deployment and nightly.
+
+---
+Built by **Hafsah Zulfiqar** for the Z360 AI Solutions Engineer take-home.

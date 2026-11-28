@@ -43,12 +43,12 @@ export interface RunView {
 
 export interface ChatMessage { role: "user" | "assistant"; text: string; runId?: string; pending?: boolean }
 
-const EMPTY: RunView = {
+export const EMPTY: RunView = {
   runId: null, threadId: null, kind: null, label: "", status: "idle", todos: [], trace: [], answer: "",
   interrupt: null, usage: null, error: null, startedAt: null,
 }
 
-function reduce(view: RunView, e: AgentEvent): RunView {
+export function reduce(view: RunView, e: AgentEvent): RunView {
   const now = e.t * 1000
   switch (e.type) {
     case "run":
