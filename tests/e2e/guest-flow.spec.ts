@@ -1,4 +1,10 @@
-import { expect, test } from "@playwright/test"
+import { expect, type Page, test } from "@playwright/test"
+
+/** Names in the candidate table whose row carries the "Knocked out" badge. */
+async function knockedOut(page: Page) {
+  const rows = page.locator("table tbody tr").filter({ has: page.getByText("Knocked out", { exact: true }) })
+  return (await rows.locator("td:nth-child(2) .font-medium").allInnerTexts()).sort()
+}
 
 /**
  * Full reviewer path without spending model quota: guest session → sample-role picker (pre-labelled
@@ -14,7 +20,7 @@ test("guest can load the sample role and explore the workspace", async ({ page }
   await expect(page.getByRole("heading", { name: "Customer Success Manager" })).toBeVisible()
   const rows = page.locator("table tbody tr")
   await expect(rows).toHaveCount(5)
-  await expect(page.getByText("Knocked out")).toHaveCount(1)        // Tom: 12-week notice vs 6 max
+  await expect.poll(() => knockedOut(page)).toEqual(["Tom Becker"])   // 12-week notice vs 6 max
 
   await page.getByRole("tab", { name: "Rubric & rules" }).click()
   await expect(page.getByText("Knockout rules").first()).toBeVisible()
@@ -45,5 +51,5 @@ test("the same harness serves other professions (ICU nursing sample)", async ({ 
   await expect(page).toHaveURL(/\/app\/roles\/[0-9a-f-]+/, { timeout: 30_000 })
   await expect(page.getByRole("heading", { name: /Registered Nurse/ })).toBeVisible()
   await expect(page.locator("table tbody tr")).toHaveCount(5)
-  await expect(page.getByText("Knocked out")).toHaveCount(2)        // Ahmed (no ACLS) + Chloe (1 year)
+  await expect.poll(() => knockedOut(page)).toEqual(["Ahmed Raza", "Chloe Martin"])  // no ACLS · 1 year
 })
