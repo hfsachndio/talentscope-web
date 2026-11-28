@@ -20,11 +20,15 @@ export function KnockoutFields({ value, onChange }: { value: Knockouts; onChange
         <Label htmlFor="ko-skills">Required skills (all must appear)</Label>
         <TagInput id="ko-skills" value={value.required_skills ?? []} onChange={(v) => onChange({ ...value, required_skills: v })} placeholder="python, typescript — press Enter" />
       </div>
-      <div className="space-y-1.5 sm:col-span-2">
+      <div className="space-y-1.5">
         <Label htmlFor="ko-auth">Work authorisation (any of)</Label>
-        <TagInput id="ko-auth" value={value.work_authorization ?? []} onChange={(v) => onChange({ ...value, work_authorization: v })} placeholder="optional — e.g. pakistan" />
-        <p className="text-xs text-muted-foreground">Unstated values are marked “unverified”, never auto-rejected.</p>
+        <TagInput id="ko-auth" value={value.work_authorization ?? []} onChange={(v) => onChange({ ...value, work_authorization: v })} placeholder="e.g. united kingdom" />
       </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="ko-langs">Languages (all required)</Label>
+        <TagInput id="ko-langs" value={value.languages ?? []} onChange={(v) => onChange({ ...value, languages: v })} placeholder="e.g. english" />
+      </div>
+      <p className="text-xs text-muted-foreground sm:col-span-2">All optional. Anything a CV doesn&apos;t state is marked “unverified”, never auto-rejected.</p>
     </div>
   )
 }
