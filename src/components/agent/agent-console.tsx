@@ -205,7 +205,7 @@ function IdleState() {
       <div className="space-y-2 text-[12px]">
         {[
           ["Build rubric", "rubric-builder reads the JD + skills, saves a weighted rubric"],
-          ["Screen", "knockouts → blind scoring → evidence check → shortlist"],
+          ["Screen", "knockouts → blind scoring → evidence check → summary"],
           ["Ask / Draft", "pool-researcher, outreach-writer (pauses for approval)"],
         ].map(([a, b]) => (
           <div key={a} className="rounded-md border border-console-border bg-white/[0.03] p-2.5">

@@ -33,7 +33,11 @@ export function SwipeDeck({ job, candidates, scorecards, flags, rubric, onOpen, 
   const unscreened = candidates.filter((c) => c.score == null && c.knockout_passed !== false).length
   const root = React.useRef<HTMLDivElement>(null)
   // take keyboard focus from the tab bar so ← / → swipe instead of switching tabs
-  React.useEffect(() => { root.current?.focus({ preventScroll: true }) }, [])
+  // (after the click that opened the tab has finished moving focus to the tab button)
+  React.useEffect(() => {
+    const t = setTimeout(() => root.current?.focus({ preventScroll: true }), 60)
+    return () => clearTimeout(t)
+  }, [])
 
   const decide = React.useCallback(async (c: Candidate, stage: Decision) => {
     setLeaving({ id: c.id, dir: stage === "shortlisted" ? 1 : -1 })
