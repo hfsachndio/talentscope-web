@@ -39,28 +39,37 @@ export function SwipeDeck({ job, candidates, scorecards, flags, rubric, onOpen, 
     return () => clearTimeout(t)
   }, [])
 
+  const queue = React.useRef<Promise<unknown>>(Promise.resolve())
+  const save = React.useCallback((id: string, stage: Stage) => {
+    const run = queue.current.then(() => db.moveCandidate(id, job.id, stage))
+    queue.current = run.catch(() => undefined)
+    return run
+  }, [job.id])
+
   const decide = React.useCallback(async (c: Candidate, stage: Decision) => {
     setLeaving({ id: c.id, dir: stage === "shortlisted" ? 1 : -1 })
     await new Promise((r) => setTimeout(r, 220))
     setLeaving(null)
     setPending((p) => [...p, c.id])
+    setHistory((h) => [...h, { id: c.id, stage, name: c.display_name }])
     try {
-      await db.moveCandidate(c.id, c.job_id, stage)
-      setHistory((h) => [...h, { id: c.id, stage, name: c.display_name }])
+      await save(c.id, stage)
     } catch (e) {
+      setHistory((h) => h.filter((x) => x.id !== c.id))
       toast.error(e instanceof Error ? e.message : "Could not save the decision")
     } finally {
       setPending((p) => p.filter((x) => x !== c.id))
     }
-  }, [])
+  }, [save])
 
   const undo = React.useCallback(async () => {
     const last = history.at(-1)
     if (!last) return
     setHistory((h) => h.slice(0, -1))
-    await db.moveCandidate(last.id, job.id, "new" as Stage)
+    setPending((p) => p.filter((x) => x !== last.id))
+    await save(last.id, "new")
     toast.message(`Undid ${last.stage === "shortlisted" ? "shortlist" : "reject"} for ${last.name}`)
-  }, [history, job.id])
+  }, [history, save])
 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
