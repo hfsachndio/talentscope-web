@@ -37,7 +37,8 @@ export function CandidateSheet({ id, onClose, rubric, scorecard }:
     const msg = kind === "kit"
       ? `Create an interview kit for candidate ${c.id} (${c.display_name}) using the interview-kit-writer.`
       : `Draft ${kind === "invite" ? "an interview invitation" : "a rejection"} email for candidate ${c.id} (${c.display_name}) using the outreach-writer.`
-    start("chat", msg, { label: kind === "kit" ? "Interview kit" : kind === "invite" ? "Draft invitation" : "Draft rejection" })
+    const label = kind === "kit" ? "Interview kit" : kind === "invite" ? "Draft invitation" : "Draft rejection"
+    start("chat", msg, { label, display: `${label} for ${c.display_name}` })
     toast.message("Agent started", { description: "Follow it in the console →" })
   }
 

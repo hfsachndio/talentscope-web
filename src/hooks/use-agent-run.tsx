@@ -141,7 +141,7 @@ interface Ctx {
   history: RunView[]
   chat: ChatMessage[]
   busy: boolean
-  start: (kind: RunKind, message?: string, opts?: { label?: string }) => Promise<void>
+  start: (kind: RunKind, message?: string, opts?: { label?: string; display?: string }) => Promise<void>
   decide: (decisions: Decision[]) => Promise<void>
   stop: () => void
   onFinished: (fn: () => void) => () => void
@@ -175,14 +175,20 @@ export function AgentRunProvider({ jobId, children }: { jobId: string; children:
         local = reduce(local, e)
         setView(local)
         if (chatTurn && (e.type === "token" || e.type === "done")) {
+          const paused = e.type === "done" && e.status === "interrupted"
           setChat((c) => {
             const copy = [...c]
             const last = copy[copy.length - 1]
             if (last?.role === "assistant" && last.pending) {
-              copy[copy.length - 1] = { ...last, text: local.answer, runId: local.runId ?? undefined, pending: e.type !== "done" }
+              copy[copy.length - 1] = { ...last, runId: local.runId ?? undefined, pending: e.type !== "done",
+                                        text: paused ? "⏸ Draft ready — review and approve it in the agent console." : local.answer }
             }
             return copy
           })
+        }
+        // the answer after an approval belongs in the conversation too
+        if (kind === "resume" && e.type === "done" && local.answer) {
+          setChat((c) => (c.length ? [...c, { role: "assistant", text: local.answer, runId: local.runId ?? undefined }] : c))
         }
         // refresh data views as tools finish (throttled), so the board updates live
         if (e.type === "tool_end" && Date.now() - lastNotify > 1200) {
@@ -211,10 +217,10 @@ export function AgentRunProvider({ jobId, children }: { jobId: string; children:
     }
   }, [notify, threadKey])
 
-  const start = React.useCallback(async (kind: RunKind, message?: string, opts?: { label?: string }) => {
+  const start = React.useCallback(async (kind: RunKind, message?: string, opts?: { label?: string; display?: string }) => {
     const label = opts?.label ?? LABELS[kind]
     const isChat = kind === "chat"
-    if (isChat && message) setChat((c) => [...c, { role: "user", text: message }, { role: "assistant", text: "", pending: true }])
+    if (isChat && message) setChat((c) => [...c, { role: "user", text: opts?.display ?? message }, { role: "assistant", text: "", pending: true }])
     const thread = isChat ? localStorage.getItem(threadKey) ?? undefined : undefined
     await consume(kind, label, (cb, s) => agent.startRun(jobId, { kind, message, thread_id: thread }, cb, s), isChat)
   }, [consume, jobId, threadKey])

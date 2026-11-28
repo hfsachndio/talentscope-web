@@ -46,7 +46,7 @@ export default function AdminHealth() {
         <Stat label="Agent runs" value={compact(t.runs)} hint={`${t.awaiting_approval} awaiting approval`} />
         <Stat label="Failure rate" value={pct(t.failed, t.runs)} hint={`${t.failed} failed runs`} tone={failRate > 0.1 ? "bad" : failRate > 0.03 ? "warn" : "good"} />
         <Stat label="Latency p50 / p95" value={<>{ms(t.p50)} <span className="text-base text-muted-foreground">/ {ms(t.p95)}</span></>} hint={`${t.avg_llm_calls.toFixed(1)} LLM calls per run`} />
-        <Stat label="Model fallback rate" value={pct(t.fallbacks, t.runs)} hint="flash → flash-lite on overload" tone={t.fallbacks / Math.max(1, t.runs) > 0.25 ? "warn" : undefined} />
+        <Stat label="Model fallback rate" value={pct(t.fallbacks, t.runs)} hint="main → fallback model on overload" tone={t.fallbacks / Math.max(1, t.runs) > 0.25 ? "warn" : undefined} />
         <Stat label="Tokens" value={compact(t.tokens)} hint={`${usd(t.cost)} est. at paid list price`} />
         <Stat label="Users" value={data.people.users} hint={`${data.people.guests} guests · ${data.people.new_24h} new in 24h`} />
         <Stat label="Last eval · band accuracy" value={data.last_eval ? `${Math.round(data.last_eval.metrics.band_accuracy * 100)}%` : "—"}
