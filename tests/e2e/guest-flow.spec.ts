@@ -96,6 +96,12 @@ test("full demo workspace has a role at every step and swiping works without the
   await page.keyboard.press("z")
   await expect(card).toContainText("Sara Mendes")
 
+  await page.getByRole("button", { name: "Pop out the console" }).click()
+  await expect(page.getByRole("region", { name: "Agent console (floating)" })).toBeVisible()
+  await page.getByRole("button", { name: "Dock the console" }).click()
+  await expect(page.getByRole("region", { name: "Agent console (floating)" })).toBeHidden()
+  await expect(page.getByRole("separator", { name: "Resize the console" })).toBeVisible()
+
   await page.getByRole("link", { name: /Registered Nurse/ }).first().click()
   await page.getByRole("tab", { name: /Shortlist/ }).click()
   await expect(page.getByText("Grace Okonkwo").first()).toBeVisible()
