@@ -22,7 +22,7 @@ export function AccountMenu() {
   const { data: user, mutate } = useUser()
   const [saveOpen, setSaveOpen] = React.useState(false)
   const guest = user?.is_anonymous
-  const label = guest ? "Guest workspace" : user?.email ?? "Account"
+  const label = user === undefined ? "Loading…" : guest ? "Guest workspace" : user?.email ?? "Account"
 
   const [confirmOut, setConfirmOut] = React.useState(false)
   async function signOut() {
@@ -39,7 +39,7 @@ export function AccountMenu() {
             <Avatar className="size-7"><AvatarFallback className="bg-brand-soft text-[11px] text-brand">{guest ? <UserIcon className="size-3.5" /> : initials(user?.email ?? "U")}</AvatarFallback></Avatar>
             <div className="min-w-0 text-left">
               <div className="truncate text-sm font-medium">{label}</div>
-              <div className="text-[11px] text-muted-foreground">{guest ? "Not saved — click to keep it" : "Signed in"}</div>
+              <div className="text-[11px] text-muted-foreground">{user === undefined ? "\u00a0" : guest ? "Not saved — click to keep it" : "Signed in"}</div>
             </div>
           </Button>
         </DropdownMenuTrigger>
