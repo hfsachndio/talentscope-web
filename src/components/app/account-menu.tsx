@@ -60,10 +60,14 @@ function SaveWorkspaceDialog({ open, onOpenChange, onSaved }: { open: boolean; o
     e.preventDefault()
     const f = new FormData(e.currentTarget)
     setBusy(true)
-    const { error } = await supabaseBrowser().auth.updateUser({ email: String(f.get("email")), password: String(f.get("password")) })
+    const { data, error } = await supabaseBrowser().auth.updateUser({ email: String(f.get("email")), password: String(f.get("password")) })
     setBusy(false)
     if (error) return toast.error(error.message)
-    toast.success("Almost there", { description: "Confirm the email we just sent — your roles and candidates stay attached to this account." })
+    if (data.user && !data.user.is_anonymous) {
+      toast.success("Workspace saved", { description: "Sign in with this email next time — your roles and candidates are kept." })
+    } else {
+      toast.success("Almost there", { description: "Confirm the email we just sent — your roles and candidates stay attached to this account." })
+    }
     onSaved()
     onOpenChange(false)
   }
