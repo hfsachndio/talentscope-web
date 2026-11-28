@@ -166,7 +166,7 @@ function Workspace({ jobId }: { jobId: string }) {
         </div>
 
         {/* body */}
-        <Tabs value={tab} onValueChange={setTab} className="min-h-0 flex-1 gap-0">
+        <Tabs value={tab} onValueChange={setTab} activationMode="manual" className="min-h-0 flex-1 gap-0">
           <div className="border-b px-6">
             <TabsList className="h-11 gap-1 rounded-none bg-transparent p-0">
               {[["candidates", "Candidates"], ["review", "Shortlist"], ["ask", "Ask the agent"], ["rubric", "Rubric & rules"]].map(([v, l]) => (
@@ -186,7 +186,7 @@ function Workspace({ jobId }: { jobId: string }) {
               {job && candidates ? (
                 <SwipeDeck job={job} candidates={candidates} scorecards={scorecards} flags={flags} rubric={rubric} onOpen={setOpen}
                            onScreen={() => start("screen")} canScreen={!busy && Boolean(rubric)} />
-              ) : <Skeleton className="mx-auto h-[560px] max-w-[460px]" />}
+              ) : <Skeleton className="mx-auto h-[580px] max-w-[460px]" />}
             </TabsContent>
             <TabsContent value="ask" className="mt-0"><AskPanel /></TabsContent>
             <TabsContent value="rubric" className="mt-0">{job && <RubricPanel job={job} rubric={rubric} />}</TabsContent>

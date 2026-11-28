@@ -31,6 +31,9 @@ export function SwipeDeck({ job, candidates, scorecards, flags, rubric, onOpen, 
   const shortlisted = candidates.filter((c) => c.stage === "shortlisted" || c.stage === "interview")
   const rejected = candidates.filter((c) => c.stage === "rejected")
   const unscreened = candidates.filter((c) => c.score == null && c.knockout_passed !== false).length
+  const root = React.useRef<HTMLDivElement>(null)
+  // take keyboard focus from the tab bar so ← / → swipe instead of switching tabs
+  React.useEffect(() => { root.current?.focus({ preventScroll: true }) }, [])
 
   const decide = React.useCallback(async (c: Candidate, stage: Decision) => {
     setLeaving({ id: c.id, dir: stage === "shortlisted" ? 1 : -1 })
@@ -59,7 +62,7 @@ export function SwipeDeck({ job, candidates, scorecards, flags, rubric, onOpen, 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null
-      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable || el.closest("[role=tablist]"))) return
       if (document.querySelector("[role=dialog]")) return
       if (e.key === "ArrowRight" && top) { e.preventDefault(); decide(top, "shortlisted") }
       else if (e.key === "ArrowLeft" && top) { e.preventDefault(); decide(top, "rejected") }
@@ -71,14 +74,14 @@ export function SwipeDeck({ job, candidates, scorecards, flags, rubric, onOpen, 
   }, [top, history.length, decide, undo, onOpen])
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[1fr_260px]">
+    <div ref={root} tabIndex={-1} className="mx-auto grid max-w-5xl gap-6 outline-none lg:grid-cols-[1fr_260px]">
       <div className="flex flex-col items-center">
         <div className="mb-3 flex w-full max-w-[460px] items-center justify-between text-xs text-muted-foreground">
           <span>{deck.length ? `${deck.length} to review` : "Queue empty"}</span>
           <span className="hidden sm:inline">← reject · → shortlist · Z undo · Enter details</span>
         </div>
 
-        <div className="relative h-[560px] w-full max-w-[460px]">
+        <div className="relative h-[580px] w-full max-w-[460px]">
           {deck.length === 0 ? (
             <EmptyDeck unscreened={unscreened} onScreen={onScreen} canScreen={canScreen} shortlisted={shortlisted.length} jobId={job.id} />
           ) : (
@@ -132,7 +135,7 @@ function SwipeCard({ c, depth, job, rubric, sc, flags, leaving, onDecide, onOpen
   const like = Math.max(0, Math.min(1, x / SWIPE_THRESHOLD))
   const nope = Math.max(0, Math.min(1, -x / SWIPE_THRESHOLD))
   const knock = knockoutRequirements(c, job.knockouts)
-  const musts = mustHaves(rubric?.criteria, sc)
+  const musts = mustHaves(rubric?.criteria, sc).slice(0, 5)
   const serious = flags.filter((f) => f.severity !== "low")
 
   return (
@@ -140,7 +143,7 @@ function SwipeCard({ c, depth, job, rubric, sc, flags, leaving, onDecide, onOpen
       role={isTop ? "group" : undefined}
       aria-label={isTop ? `Candidate card: ${c.display_name}` : undefined}
       data-testid={isTop ? "swipe-card" : undefined}
-      className={cn("absolute inset-0 flex touch-none flex-col overflow-hidden rounded-2xl border bg-card shadow-lg select-none",
+      className={cn("absolute inset-0 flex touch-pan-y flex-col overflow-hidden rounded-2xl border bg-card shadow-lg select-none",
                     isTop ? "cursor-grab active:cursor-grabbing" : "pointer-events-none")}
       style={{
         transform: isTop
@@ -189,7 +192,7 @@ function SwipeCard({ c, depth, job, rubric, sc, flags, leaving, onDecide, onOpen
         </div>
       </div>
 
-      <div className="flex-1 space-y-4 overflow-hidden p-5">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
         {/* experience tiles */}
         <div className="grid grid-cols-3 gap-2">
           <Tile icon={BriefcaseIcon} label="Total experience" value={years(c.facts?.years_experience)} />
