@@ -85,8 +85,12 @@ test("full demo workspace has a role at every step and swiping works without the
     await expect(page.getByRole("link", { name: new RegExp(role.replace(/[()]/g, "\\$&")) }).first()).toBeVisible()
   }
 
+  await expect(page.locator("tbody tr").first()).toContainText("Sara Mendes")
+  console.log("table", (await page.locator("tbody").innerText()).replace(/\s+/g, " ").slice(0, 400))
   await page.getByRole("tab", { name: /Shortlist/ }).click()
   const card = page.getByTestId("swipe-card")
+  await page.waitForTimeout(500)
+  console.log("deck", await page.evaluate(() => [...document.querySelectorAll("[aria-label^='Candidate card']")].map((e) => e.getAttribute("aria-label")).join(" | ")))
   await expect(card).toContainText("Sara Mendes")
   await expect(card).toContainText("Non negotiables")
   await expect(page.getByTestId("swipe-deck")).toBeFocused()
