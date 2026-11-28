@@ -39,7 +39,7 @@ describe("agent run reducer", () => {
       { type: "run", run_id: "r2", thread_id: "t", kind: "chat", model: "m", prompt_version: "v2" },
       { type: "tool_start", name: "draft_email", agent: "outreach-writer", tool_call_id: "d", args: "{}" },
       { type: "interrupt", run_id: "r2", action_requests: [{ name: "draft_email", args: { subject: "Hi" } }], review_configs: [] },
-      { type: "done", final: "", status: "interrupted", latency_ms: 1200, llm_calls: 3, tokens_in: 10, tokens_out: 5, cost_usd: 0, models: [], fallback_used: false },
+      { type: "done", final: "", status: "interrupted", latency_ms: 1200, llm_calls: 3, tokens_in: 10, tokens_out: 5, models: [], fallback_used: false },
     ])
     expect(v.status).toBe("interrupted")
     expect(v.interrupt?.requests[0].name).toBe("draft_email")
@@ -49,7 +49,7 @@ describe("agent run reducer", () => {
 
   it("records errors and failed status", () => {
     const v = run([{ type: "error", message: "boom" },
-                   { type: "done", final: "", status: "failed", latency_ms: 1, llm_calls: 0, tokens_in: 0, tokens_out: 0, cost_usd: 0, models: [], fallback_used: false }])
+                   { type: "done", final: "", status: "failed", latency_ms: 1, llm_calls: 0, tokens_in: 0, tokens_out: 0, models: [], fallback_used: false }])
     expect(v.status).toBe("failed")
     expect(v.error).toBe("boom")
   })

@@ -104,7 +104,7 @@ export default function Landing() {
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {[
               { icon: ShieldCheckIcon, t: "Guardrails in code", d: "Weighted arithmetic, knockout rules, quote verification and timeline checks are plain Python — auditable and unit-tested." },
-              { icon: GaugeIcon, t: "Observable", d: "Every run records its trace, tokens, latency, cost and model fallbacks. Admins get health charts and a run explorer." },
+              { icon: GaugeIcon, t: "Observable", d: "Every run records its trace, tokens, latency and model fallbacks. Admins get health charts and a run explorer." },
               { icon: GitBranchIcon, t: "Evaluated", d: "A labelled eval suite measures band accuracy, knockout accuracy, ranking and evidence precision on demand." },
             ].map(({ icon: Icon, t, d }) => (
               <div key={t} className="rounded-xl border bg-card p-5">

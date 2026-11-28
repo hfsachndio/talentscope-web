@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { AgentRunProvider, useAgentRun } from "@/hooks/use-agent-run"
 import { useAdminRun } from "@/lib/admin"
-import { compact, ms, usd } from "@/lib/format"
+import { compact, ms } from "@/lib/format"
 
 export function RunDetail({ id }: { id: string }) {
   return <AgentRunProvider jobId={`admin-${id}`}><Inner id={id} /></AgentRunProvider>
@@ -38,7 +38,7 @@ function Inner({ id }: { id: string }) {
           <Stat label="Latency" value={ms(r.latency_ms as number)} />
           <Stat label="LLM calls" value={String(r.llm_calls)} hint={`${timeline} tool/sub-agent steps`} />
           <Stat label="Tokens" value={compact((r.tokens_in as number) + (r.tokens_out as number))} hint={`${compact(r.tokens_in as number)} in · ${compact(r.tokens_out as number)} out`} />
-          <Stat label="Est. cost" value={usd(Number(r.cost_usd))} hint={r.fallback_used ? "fallback model used" : String(r.model)} />
+          <Stat label="Model" value={String(r.model ?? "—").replace("gemini-", "")} hint={r.fallback_used ? "fallback model used" : "no fallback needed"} />
         </div>
         {r.error ? <pre className="overflow-auto rounded-lg border border-danger/30 bg-danger/8 p-3 text-xs whitespace-pre-wrap text-danger">{String(r.error)}</pre> : null}
         <div className="rounded-xl border bg-card p-4 text-sm">

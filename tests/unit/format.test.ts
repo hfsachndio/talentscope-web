@@ -1,14 +1,12 @@
 import { describe, expect, it } from "vitest"
 
-import { compact, initials, knockoutReason, ms, scoreTone, usd } from "@/lib/format"
+import { compact, initials, knockoutReason, ms, scoreTone } from "@/lib/format"
 
 describe("format helpers", () => {
-  it("formats durations, money and counts", () => {
+  it("formats durations and counts", () => {
     expect(ms(850)).toBe("850 ms")
     expect(ms(4200)).toBe("4.2 s")
     expect(ms(null)).toBe("—")
-    expect(usd(0)).toBe("$0")
-    expect(usd(0.0042)).toBe("$0.0042")
     expect(compact(12500)).toBe("12.5K")
   })
   it("maps scores to the same bands as the backend", () => {

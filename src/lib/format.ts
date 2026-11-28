@@ -40,11 +40,6 @@ export function compact(n: number | null | undefined) {
   return Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n)
 }
 
-export function usd(n: number | null | undefined) {
-  if (n == null) return "—"
-  return n === 0 ? "$0" : n < 0.01 ? `$${n.toFixed(4)}` : `$${n.toFixed(3)}`
-}
-
 export function ago(iso: string | null | undefined) {
   if (!iso) return "—"
   const s = (Date.now() - new Date(iso).getTime()) / 1000

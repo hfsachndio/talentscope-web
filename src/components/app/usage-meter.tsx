@@ -5,7 +5,7 @@ import useSWR from "swr"
 import { Progress } from "@/components/ui/progress"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { agent } from "@/lib/agent"
-import { compact, ms, usd } from "@/lib/format"
+import { compact, ms } from "@/lib/format"
 
 export function UsageMeter() {
   const { data } = useSWR("usage", () => agent.usage(), { refreshInterval: 30_000 })
@@ -21,12 +21,12 @@ export function UsageMeter() {
           </div>
           {data.limit ? <Progress value={pct} className="h-1.5" /> : <div className="text-muted-foreground">Admin · unlimited</div>}
           <div className="mt-1.5 flex justify-between text-muted-foreground">
-            <span>{compact(data.tokens_24h)} tokens</span><span>{usd(data.cost_24h)} est.</span>
+            <span>{compact(data.tokens_24h)} tokens</span><span>avg {ms(data.avg_latency_ms)}</span>
           </div>
         </div>
       </TooltipTrigger>
       <TooltipContent side="right" className="max-w-56">
-        Rolling 24h usage. Avg run {ms(data.avg_latency_ms)}. Cost is estimated at Gemini paid-tier list price — this demo runs on the free tier ($0).
+        Agent runs in the last 24 hours and the daily limit that keeps the shared model quota fair.
       </TooltipContent>
     </Tooltip>
   )

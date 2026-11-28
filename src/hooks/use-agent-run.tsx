@@ -37,7 +37,7 @@ export interface RunView {
   trace: TraceNode[]
   answer: string
   interrupt: { runId: string; requests: ActionRequest[] } | null
-  usage: { latency_ms: number; llm_calls: number; tokens_in: number; tokens_out: number; cost_usd: number; fallback_used: boolean; models: string[] } | null
+  usage: { latency_ms: number; llm_calls: number; tokens_in: number; tokens_out: number; fallback_used: boolean; models: string[] } | null
   error: string | null
   startedAt: number | null
 }
@@ -108,7 +108,7 @@ export function reduce(view: RunView, e: AgentEvent): RunView {
         status: e.status === "interrupted" ? "interrupted" : e.status,
         answer: e.final || view.answer,
         usage: { latency_ms: e.latency_ms, llm_calls: e.llm_calls, tokens_in: e.tokens_in, tokens_out: e.tokens_out,
-                 cost_usd: e.cost_usd, fallback_used: e.fallback_used, models: e.models },
+                 fallback_used: e.fallback_used, models: e.models },
         trace: view.trace.map(function seal(n): TraceNode {
           return { ...n, status: n.status === "running" ? (e.status === "failed" ? "error" : "ok") : n.status,
                    children: n.children.map(seal) }

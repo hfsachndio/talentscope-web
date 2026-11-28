@@ -121,7 +121,7 @@ export type AgentEvent = { seq: number; t: number } & (
   | { type: "token"; text: string }
   | { type: "interrupt"; run_id: string; action_requests: ActionRequest[]; review_configs: { action_name: string; allowed_decisions: string[] }[] }
   | { type: "error"; message: string }
-  | { type: "done"; final: string; status: "completed" | "interrupted" | "failed"; latency_ms: number; llm_calls: number; tokens_in: number; tokens_out: number; cost_usd: number; models: string[]; fallback_used: boolean }
+  | { type: "done"; final: string; status: "completed" | "interrupted" | "failed"; latency_ms: number; llm_calls: number; tokens_in: number; tokens_out: number; models: string[]; fallback_used: boolean }
 )
 
 export interface ActionRequest { name: string; args: Record<string, unknown>; description?: string }

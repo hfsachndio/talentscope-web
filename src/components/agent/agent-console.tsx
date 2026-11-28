@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { type TraceNode, useAgentRun } from "@/hooks/use-agent-run"
-import { compact, ms, usd } from "@/lib/format"
+import { compact, ms } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 const AGENT_COLORS: Record<string, string> = {
@@ -112,8 +112,6 @@ export function AgentConsole({ onClose }: { onClose?: () => void }) {
           <span className="tabular-nums">{ms(view.usage.latency_ms)}</span>
           <span>{view.usage.llm_calls} LLM calls</span>
           <span>{compact(view.usage.tokens_in + view.usage.tokens_out)} tok</span>
-          <Tooltip><TooltipTrigger asChild><span className="cursor-help underline decoration-dotted">{usd(view.usage.cost_usd)}</span></TooltipTrigger>
-            <TooltipContent>Estimated at Gemini paid-tier list price; this demo runs on the free tier.</TooltipContent></Tooltip>
           {view.usage.fallback_used && (
             <Tooltip><TooltipTrigger asChild><span className="flex items-center gap-1 text-amber-300"><ZapIcon className="size-3" />fallback</span></TooltipTrigger>
               <TooltipContent>The main model was overloaded, so the harness switched to the fast model automatically.</TooltipContent></Tooltip>
@@ -201,7 +199,7 @@ function IdleState() {
   return (
     <div className="space-y-4 py-2 font-sans">
       <div className="flex items-center gap-2 text-[13px] text-console-foreground"><CircleDashedIcon className="size-4 text-teal-300" />Ready</div>
-      <p className="text-[13px] text-console-muted">Every agent run streams here live: the orchestrator&apos;s plan, each sub-agent it delegates to, every tool call with its arguments and results, and the cost of the run.</p>
+      <p className="text-[13px] text-console-muted">Every agent run streams here live: the orchestrator&apos;s plan, each sub-agent it delegates to, every tool call with its arguments and results, and how long it took.</p>
       <div className="space-y-2 text-[12px]">
         {[
           ["Build rubric", "rubric-builder reads the JD + skills, saves a weighted rubric"],

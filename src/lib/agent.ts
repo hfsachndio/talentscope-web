@@ -96,7 +96,6 @@ export interface Usage {
   used: number
   limit: number | null
   tokens_24h: number
-  cost_24h: number
   avg_latency_ms: number
   is_admin: boolean
   is_guest: boolean
@@ -110,7 +109,6 @@ export interface RunSummary {
   llm_calls: number
   tokens_in: number
   tokens_out: number
-  cost_usd: number
   fallback_used: boolean
   started_at: string
   final: string | null

@@ -14,7 +14,7 @@ export const WORKSPACE_TOUR: TourStep[] = [
   { target: "tab-candidates", title: "Candidates", body: "Every CV ranked by match score. Click a row to see the full scorecard, with a quote from the CV for every score." },
   { target: "tab-review", title: "Shortlist by swiping", body: "One card per candidate: experience, match score and non-negotiables. Swipe right (→) to shortlist, left (←) to reject. Z undoes." },
   { target: "tab-ask", title: "Ask the agent", body: "Ask questions about your pool, or ask for an invite or rejection email. Emails wait for your approval before they're saved." },
-  { target: "console", title: "Watch it work", body: "The agent console streams the plan, every tool call and every sub-agent live, with time and cost. Approvals appear here too." },
+  { target: "console", title: "Watch it work", body: "The agent console streams the plan, every tool call and every sub-agent live, with timings. Approvals appear here too." },
   { title: "You're set", body: "Reopen this tour anytime from the ? button at the top of the page." },
 ]
 

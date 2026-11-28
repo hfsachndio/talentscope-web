@@ -5,8 +5,8 @@ import { api } from "@/lib/agent"
 import type { AgentEvent } from "@/lib/types"
 
 export interface Overview {
-  daily: { day: string; runs: number; failed: number; fallbacks: number; tokens: number; cost: number; p50: number; p95: number }[]
-  totals: { runs: number; failed: number; awaiting_approval: number; fallbacks: number; tokens: number; cost: number; p50: number; p95: number; avg_llm_calls: number }
+  daily: { day: string; runs: number; failed: number; fallbacks: number; tokens: number; p50: number; p95: number }[]
+  totals: { runs: number; failed: number; awaiting_approval: number; fallbacks: number; tokens: number; p50: number; p95: number; avg_llm_calls: number }
   by_kind: { kind: string; runs: number; avg_latency: number; failed: number }[]
   tools: { name: string; calls: number; errors: number }[]
   people: { users: number; guests: number; new_24h: number }
@@ -17,14 +17,14 @@ export interface Overview {
 
 export interface AdminRun {
   id: string; kind: string; status: string; model: string; prompt_version: string; llm_calls: number; tokens_in: number; tokens_out: number
-  cost_usd: number; latency_ms: number | null; fallback_used: boolean; error: string | null; started_at: string; job_title: string | null
+  latency_ms: number | null; fallback_used: boolean; error: string | null; started_at: string; job_title: string | null
   owner: string; mine: boolean
 }
 
 export interface EvalMetrics {
   cases: number; errors: number; band_accuracy: number; range_accuracy: number; knockout_accuracy: number; ranking_ok: boolean
   roles?: number; ranking_accuracy?: number; ranking_by_role?: Record<string, boolean>
-  evidence_precision: number | null; p50_latency_ms: number; p95_latency_ms: number; llm_calls?: number; tokens_in?: number; tokens_out?: number; cost_usd?: number
+  evidence_precision: number | null; p50_latency_ms: number; p95_latency_ms: number; llm_calls?: number; tokens_in?: number; tokens_out?: number
   error?: string
 }
 export interface EvalCase {

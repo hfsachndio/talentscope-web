@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useAdminRuns } from "@/lib/admin"
-import { ago, compact, ms, usd } from "@/lib/format"
+import { ago, compact, ms } from "@/lib/format"
 
 const STATUS_TONE: Record<string, string> = {
   completed: "text-success border-success/30", failed: "text-danger border-danger/30",
@@ -38,7 +38,7 @@ export default function RunExplorer() {
             <TableHeader><TableRow className="hover:bg-transparent">
               <TableHead>Workflow</TableHead><TableHead>Status</TableHead><TableHead>Owner</TableHead><TableHead className="hidden md:table-cell">Model</TableHead>
               <TableHead className="text-right">Latency</TableHead><TableHead className="hidden text-right lg:table-cell">LLM calls</TableHead>
-              <TableHead className="hidden text-right lg:table-cell">Tokens</TableHead><TableHead className="hidden text-right xl:table-cell">Est. cost</TableHead><TableHead>Started</TableHead>
+              <TableHead className="hidden text-right lg:table-cell">Tokens</TableHead><TableHead>Started</TableHead>
             </TableRow></TableHeader>
             <TableBody>
               {data.runs.map((r) => (
@@ -50,7 +50,6 @@ export default function RunExplorer() {
                   <TableCell className="text-right font-mono text-xs tabular-nums">{ms(r.latency_ms)}</TableCell>
                   <TableCell className="hidden text-right font-mono text-xs lg:table-cell">{r.llm_calls}</TableCell>
                   <TableCell className="hidden text-right font-mono text-xs lg:table-cell">{compact(r.tokens_in + r.tokens_out)}</TableCell>
-                  <TableCell className="hidden text-right font-mono text-xs xl:table-cell">{usd(Number(r.cost_usd))}</TableCell>
                   <TableCell className="text-xs text-muted-foreground">{ago(r.started_at)}</TableCell>
                 </TableRow>
               ))}
