@@ -63,7 +63,6 @@ function Workspace({ jobId }: { jobId: string }) {
   const toReview = buildDeck(candidates ?? []).length
   const tour = useTour("workspace-v1")
 
-  // when a screening run finishes with cards to review, point the recruiter at the deck
   const lastStatus = React.useRef(view.status)
   React.useEffect(() => {
     const was = lastStatus.current
@@ -78,7 +77,6 @@ function Workspace({ jobId }: { jobId: string }) {
   const screened = (candidates ?? []).filter((c) => c.screened_at).length
   const total = candidates?.length ?? 0
 
-  // first visit to a new role → offer the rubric right away
   const nudged = React.useRef(false)
   React.useEffect(() => {
     if (nudged.current || !job || rubric === undefined) return
@@ -86,7 +84,6 @@ function Workspace({ jobId }: { jobId: string }) {
     if (params.get("new") && !rubric) toast.message("Role created", { description: "Build a rubric from your job description, then upload CVs." })
   }, [job, rubric, params])
 
-  // on small screens the console slides in automatically while a run is active (until dismissed)
   const [dismissedRun, setDismissedRun] = React.useState<number | null>(null)
   const active = view.status === "running" || view.status === "interrupted"
   const desktop = useMediaQuery("(min-width: 1024px)", true)
@@ -108,12 +105,11 @@ function Workspace({ jobId }: { jobId: string }) {
         ? { label: `Screen ${unscreened} candidate${unscreened === 1 ? "" : "s"}`, icon: PlayIcon, run: () => start("screen") }
         : toReview > 0
           ? { label: `Review ${toReview} card${toReview === 1 ? "" : "s"}`, icon: LayersIcon, run: () => setTab("review") }
-          : { label: "Re-screen all", icon: RefreshCwIcon, run: () => start("screen", "Re-screen every candidate who passed knockouts, including those already screened, using the current rubric.") }
+          : { label: "Rescreen all", icon: RefreshCwIcon, run: () => start("screen", "Rescreen every candidate who passed knockouts, including those already screened, using the current rubric.") }
 
   return (
     <div className="flex h-full">
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* header */}
         <div className="border-b px-6 pt-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
@@ -137,7 +133,7 @@ function Workspace({ jobId }: { jobId: string }) {
                 <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuItem disabled={busy} onSelect={() => start("rubric")}><WandSparklesIcon className="size-4" />{rubric ? "Revise rubric with agent" : "Build rubric"}</DropdownMenuItem>
                   <DropdownMenuItem disabled={busy || !rubric || total === 0} onSelect={() => start("screen")}><PlayIcon className="size-4" />Screen unscreened</DropdownMenuItem>
-                  <DropdownMenuItem disabled={busy || !rubric || screened === 0} onSelect={() => start("screen", "Re-screen every candidate who passed knockouts, including those already screened, using the current rubric.")}><RefreshCwIcon className="size-4" />Re-screen everyone</DropdownMenuItem>
+                  <DropdownMenuItem disabled={busy || !rubric || screened === 0} onSelect={() => start("screen", "Rescreen every candidate who passed knockouts, including those already screened, using the current rubric.")}><RefreshCwIcon className="size-4" />Rescreen everyone</DropdownMenuItem>
                   <DropdownMenuItem asChild><Link href={`/app/roles/${jobId}/report`}><FileBarChartIcon className="size-4" />Shortlist report (PDF/CSV)</Link></DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)}><Trash2Icon className="size-4" />Delete role</DropdownMenuItem>
@@ -149,7 +145,6 @@ function Workspace({ jobId }: { jobId: string }) {
               <span className="hidden xl:block"><ThemeToggle /></span>
             </div>
           </div>
-          {/* workflow stepper */}
           <ol className="mt-4 flex items-center gap-1 overflow-x-auto pb-3 text-xs">
             {steps.map((s, i) => {
               const current = !s.done && steps.slice(0, i).every((x) => x.done)
@@ -166,7 +161,6 @@ function Workspace({ jobId }: { jobId: string }) {
           </ol>
         </div>
 
-        {/* body */}
         <Tabs value={tab} onValueChange={setTab} activationMode="manual" className="min-h-0 flex-1 gap-0">
           <div className="border-b px-6">
             <TabsList className="h-11 gap-1 rounded-none bg-transparent p-0">

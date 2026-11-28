@@ -33,12 +33,12 @@ function Inner({ id }: { id: string }) {
           <Badge variant="outline">{String(r.status)}</Badge>
           <span className="font-mono text-xs text-muted-foreground">{id}</span>
         </div>
-        {!r.mine && !r.owner_id && <div className="flex items-center gap-2 rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground"><LockIcon className="size-4" />Another user&apos;s run — arguments, results and candidate data are hidden in the reviewer view. The trace shape, timings and usage are shown.</div>}
+        {!r.mine && !r.owner_id && <div className="flex items-center gap-2 rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground"><LockIcon className="size-4" />Another user&apos;s run. Arguments, results and candidate data are hidden in the reviewer view. The trace shape, timings and usage are shown.</div>}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Stat label="Latency" value={ms(r.latency_ms as number)} />
-          <Stat label="LLM calls" value={String(r.llm_calls)} hint={`${timeline} tool/sub-agent steps`} />
+          <Stat label="LLM calls" value={String(r.llm_calls)} hint={`${timeline} tool/subagent steps`} />
           <Stat label="Tokens" value={compact((r.tokens_in as number) + (r.tokens_out as number))} hint={`${compact(r.tokens_in as number)} in · ${compact(r.tokens_out as number)} out`} />
-          <Stat label="Model" value={String(r.model ?? "—").replace("gemini-", "")} hint={r.fallback_used ? "fallback model used" : "no fallback needed"} />
+          <Stat label="Model" value={String(r.model ?? "n/a").replace("gemini-", "")} hint={r.fallback_used ? "fallback model used" : "no fallback needed"} />
         </div>
         {r.error ? <pre className="overflow-auto rounded-lg border border-danger/30 bg-danger/8 p-3 text-xs whitespace-pre-wrap text-danger">{String(r.error)}</pre> : null}
         <div className="rounded-xl border bg-card p-4 text-sm">

@@ -1,13 +1,8 @@
 import { expect, type Page, test } from "@playwright/test"
 
-/**
- * LIVE agent runs against production Gemini — proves the harness is job-agnostic end to end.
- * Spends real (free-tier) model quota, so it only runs when RUN_LIVE_AGENT=1
- * (nightly, manual dispatch, or a commit tagged [live]).
- */
 test.skip(process.env.RUN_LIVE_AGENT !== "1", "live agent runs are opt-in")
 test.setTimeout(420_000)
-test.describe.configure({ mode: "serial" })   // one live run at a time: free-tier per-minute limits
+test.describe.configure({ mode: "serial" })
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem("ts:tour:workspace-v1", "done")) })
 
 async function rubricText(page: Page) {
@@ -35,13 +30,12 @@ test("ICU nurse: rubric in clinical vocabulary → blind screening → evidence-
   await expect(page.getByText("Screen candidates finished")).toBeVisible({ timeout: 240_000 })
 
   const first = page.locator("table tbody tr").first()
-  await expect(first).toContainText("Grace Okonkwo")            // labelled strongest fit
+  await expect(first).toContainText("Grace Okonkwo")
   await first.click()
   await expect(page.getByText("Scorecard")).toBeVisible()
-  await expect(page.locator("blockquote").first()).toBeVisible() // verbatim CV evidence
+  await expect(page.locator("blockquote").first()).toBeVisible()
   await page.keyboard.press("Escape")
 
-  // swipe deck: best match first, → shortlists it
   await page.getByRole("tab", { name: /Shortlist/ }).click()
   const card = page.getByTestId("swipe-card")
   await expect(card).toContainText("Grace Okonkwo")

@@ -22,7 +22,7 @@ export function AdminNav() {
           <p className="text-sm text-muted-foreground">Performance, quality and governance for the TalentScope agent.</p>
         </div>
         <div className="flex items-center gap-2">
-          {readOnly && <span className="flex items-center gap-1.5 rounded-full border border-warning/40 bg-warning/10 px-3 py-1 text-xs"><EyeIcon className="size-3.5" />Reviewer view · read-only, other users masked</span>}
+          {readOnly && <span className="flex items-center gap-1.5 rounded-full border border-warning/40 bg-warning/10 px-3 py-1 text-xs"><EyeIcon className="size-3.5" />Reviewer view · read only, other users masked</span>}
           <span className="hidden lg:block"><ThemeToggle /></span>
         </div>
       </div>

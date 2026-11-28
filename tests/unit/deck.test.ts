@@ -14,8 +14,8 @@ describe("swipe deck", () => {
     const deck = buildDeck([
       cand({ id: "a", score: 52 }),
       cand({ id: "b", score: 91 }),
-      cand({ id: "c", score: null }),                    // not screened
-      cand({ id: "d", score: 80, stage: "shortlisted" }), // already decided
+      cand({ id: "c", score: null }),
+      cand({ id: "d", score: 80, stage: "shortlisted" }),
       cand({ id: "e", score: 70, knockout_passed: false }),
     ])
     expect(deck.map((c) => c.id)).toEqual(["b", "a"])
@@ -59,6 +59,6 @@ describe("swipe deck", () => {
     expect(years(6)).toBe("6 yrs")
     expect(years(1)).toBe("1 yr")
     expect(years(2.5)).toBe("2.5 yrs")
-    expect(years(null)).toBe("—")
+    expect(years(null)).toBe("n/a")
   })
 })

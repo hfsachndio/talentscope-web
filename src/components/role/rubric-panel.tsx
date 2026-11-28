@@ -19,7 +19,7 @@ import type { Criterion, Job, Knockouts, Rubric } from "@/lib/types"
 
 export function RubricPanel({ job, rubric }: { job: Job; rubric: Rubric | null | undefined }) {
   const { start, busy } = useAgentRun()
-  // local edits shadow server state until saved; null = show what's in the database
+
   const [editedRows, setEditedRows] = React.useState<Criterion[] | null>(null)
   const [editedKo, setKo] = React.useState<Knockouts | null>(null)
   const [saving, setSaving] = React.useState(false)
@@ -32,12 +32,12 @@ export function RubricPanel({ job, rubric }: { job: Job; rubric: Rubric | null |
   const update = (i: number, patch: Partial<Criterion>) => setRows((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x)))
 
   async function saveRubric() {
-    if (!rows.some((r) => r.kind === "must")) return toast.error("Keep at least one must-have criterion.")
+    if (!rows.some((r) => r.kind === "must")) return toast.error("Keep at least one must have criterion.")
     setSaving(true)
     try {
       await db.saveRubric(job.id, rows.map((r) => ({ ...r, id: r.id || r.name.toLowerCase().replace(/\W+/g, "_").slice(0, 40) })), rubric?.version ?? 0)
       setEditedRows(null)
-      toast.success("Rubric saved as a new version", { description: "Re-screen candidates to apply it." })
+      toast.success("Rubric saved as a new version", { description: "Rescreen candidates to apply it." })
     } catch (e) { toast.error(e instanceof Error ? e.message : "Save failed") } finally { setSaving(false) }
   }
 
@@ -48,7 +48,7 @@ export function RubricPanel({ job, rubric }: { job: Job; rubric: Rubric | null |
       await agent.reapplyKnockouts(job.id)
       refreshJob(job.id)
       setKo(null)
-      toast.success("Knockout rules saved and re-applied to every candidate")
+      toast.success("Knockout rules saved and reapplied to every candidate")
     } catch (e) { toast.error(e instanceof Error ? e.message : "Save failed") } finally { setSaving(false) }
   }
 
@@ -61,7 +61,7 @@ export function RubricPanel({ job, rubric }: { job: Job; rubric: Rubric | null |
               Scoring rubric
               {rubric && <Badge variant="outline" className="gap-1 font-normal">{rubric.created_by === "agent" ? <BotIcon className="size-3" /> : <UserIcon className="size-3" />}v{rubric.version} · {ago(rubric.created_at)}</Badge>}
             </CardTitle>
-            <CardDescription>Weighted criteria the blind scorer applies to every CV. Edits save as a new version — scorecards record which version they used.</CardDescription>
+            <CardDescription>Weighted criteria the blind scorer applies to every CV. Edits save as a new version, and every scorecard records the version it used.</CardDescription>
           </div>
           <div className="flex gap-2">
             <Button size="sm" variant="outline" disabled={busy} onClick={() => start("rubric")}>
@@ -71,7 +71,7 @@ export function RubricPanel({ job, rubric }: { job: Job; rubric: Rubric | null |
           </div>
         </CardHeader>
         <CardContent className="space-y-3">
-          {rows.length === 0 && <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">No rubric yet. Let the rubric-builder sub-agent draft one from the job description.</div>}
+          {rows.length === 0 && <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">No rubric yet. Let the rubric builder subagent draft one from the job description.</div>}
           {rows.map((r, i) => (
             <div key={i} className="grid gap-3 rounded-lg border p-3 md:grid-cols-[1fr_150px_150px_auto]">
               <div className="space-y-1.5">
@@ -83,7 +83,7 @@ export function RubricPanel({ job, rubric }: { job: Job; rubric: Rubric | null |
                 <div className="text-xs text-muted-foreground">Type</div>
                 <Select value={r.kind} onValueChange={(v) => update(i, { kind: v as Criterion["kind"] })}>
                   <SelectTrigger size="sm" className="w-full"><SelectValue /></SelectTrigger>
-                  <SelectContent><SelectItem value="must">Must-have</SelectItem><SelectItem value="nice">Nice-to-have</SelectItem><SelectItem value="red_flag">Red flag</SelectItem></SelectContent>
+                  <SelectContent><SelectItem value="must">Must have</SelectItem><SelectItem value="nice">Nice to have</SelectItem><SelectItem value="red_flag">Red flag</SelectItem></SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
@@ -109,7 +109,7 @@ export function RubricPanel({ job, rubric }: { job: Job; rubric: Rubric | null |
           </CardHeader>
           <CardContent className="space-y-4">
             <KnockoutFields value={ko} onChange={setKo} />
-            <Button size="sm" onClick={saveKnockouts} disabled={saving} className="w-full">Save & re-apply</Button>
+            <Button size="sm" onClick={saveKnockouts} disabled={saving} className="w-full">Save & reapply</Button>
           </CardContent>
         </Card>
         <Card>

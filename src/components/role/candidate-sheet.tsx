@@ -37,7 +37,7 @@ export function CandidateSheet({ id, onClose, rubric, scorecard }:
     const msg = `Draft ${kind === "invite" ? "an interview invitation" : "a rejection"} email for candidate ${c.id} (${c.display_name}) using the outreach-writer.`
     const label = kind === "invite" ? "Draft invitation" : "Draft rejection"
     start("chat", msg, { label, display: `${label} for ${c.display_name}` })
-    onClose()  // get out of the way: the draft appears in the console for approval
+    onClose()
     toast.message("Drafting the email", { description: "It will appear in the agent console for your approval." })
   }
 
@@ -81,7 +81,7 @@ export function CandidateSheet({ id, onClose, rubric, scorecard }:
               {c.knockout_passed === false && (
                 <Block title="Knockout result">
                   <div className="rounded-lg border border-danger/30 bg-danger/8 p-3 text-sm">
-                    <div className="mb-1 font-medium text-danger">Failed hard requirements — not scored</div>
+                    <div className="mb-1 font-medium text-danger">Failed hard requirements, so not scored</div>
                     <ul className="list-inside list-disc text-muted-foreground">{c.knockout_reasons.map((r) => <li key={r}>{knockoutReason(r)}</li>)}</ul>
                   </div>
                 </Block>
@@ -120,11 +120,11 @@ export function CandidateSheet({ id, onClose, rubric, scorecard }:
                   )}
                 </Block>
               ) : c.knockout_passed !== false && (
-                <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Not screened yet — run <b>Screen candidates</b> to score against the rubric.</div>
+                <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Not screened yet. Run <b>Screen candidates</b> to score against the rubric.</div>
               )}
 
               {detail && detail.flags.length > 0 && (
-                <Block title={`Red flags (${detail.flags.length})`} hint="Signals to verify in interview — not automatic rejections.">
+                <Block title={`Red flags (${detail.flags.length})`} hint="Signals to verify in interview, not automatic rejections.">
                   <div className="space-y-2">
                     {detail.flags.map((f) => (
                       <div key={f.id} className={cn("rounded-lg border p-3 text-sm", SEVERITY[f.severity])}>
@@ -179,7 +179,7 @@ export function CandidateSheet({ id, onClose, rubric, scorecard }:
                       <li key={i} className="text-sm">
                         <span className="absolute -left-1.5 mt-1.5 size-3 rounded-full border-2 border-background bg-brand" />
                         <div className="font-medium">{r.title}{r.company ? ` · ${r.company}` : ""}</div>
-                        <div className="text-xs text-muted-foreground">{r.start || "?"} – {r.end || "?"}{r.employment_type && r.employment_type !== "unknown" ? ` · ${r.employment_type.replace("_", " ")}` : ""}</div>
+                        <div className="text-xs text-muted-foreground">{r.start || "?"} to {r.end || "?"}{r.employment_type && r.employment_type !== "unknown" ? ` · ${r.employment_type.replace("_", " ")}` : ""}</div>
                       </li>
                     ))}
                   </ol>

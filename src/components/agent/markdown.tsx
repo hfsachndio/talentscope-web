@@ -2,7 +2,6 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-/** Tiny, safe markdown subset for agent answers: headings, bold, inline code, bullet/numbered lists. */
 function inline(text: string, key: string): React.ReactNode[] {
   const out: React.ReactNode[] = []
   const re = /(\*\*[^*]+\*\*|`[^`]+`)/g

@@ -23,10 +23,6 @@ async function ensureSession() {
   }
 }
 
-/**
- * One click from anywhere to a working workspace: guest session (+ optional sample role picker).
- * TalentScope is job-agnostic, so the sample picker offers roles from three different fields.
- */
 export function GuestStart({ sample = false, size = "lg", variant = "default", children }:
   { sample?: boolean; size?: "lg" | "default"; variant?: "default" | "outline"; children?: React.ReactNode }) {
   const router = useRouter()
@@ -39,8 +35,7 @@ export function GuestStart({ sample = false, size = "lg", variant = "default", c
       await ensureSession()
       const dest = role === "demo" ? `/app/roles/${(await agent.loadDemo()).open}?welcome=1`
         : role ? `/app/roles/${(await agent.loadSample(role)).job_id}?welcome=1` : "/app"
-      // Next keeps the previous page mounted (hidden) for back navigation: close the modal first so it
-      // doesn't stay "open" behind the workspace (it would trap keys and hide content from screen readers)
+
       setPicker(false)
       setBusy(null)
       router.push(dest)
@@ -65,7 +60,7 @@ export function GuestStart({ sample = false, size = "lg", variant = "default", c
               <DialogTitle>Pick a sample role</DialogTitle>
               <DialogDescription>
                 TalentScope works for any job description. Each sample has five fictional CVs with deliberate edge
-                cases. You get a private guest workspace — no signup.
+                cases. You get a private guest workspace with no signup.
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-2.5">

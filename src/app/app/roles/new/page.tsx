@@ -49,7 +49,7 @@ export default function NewRole() {
             <div className="space-y-1.5"><Label htmlFor="location">Location</Label><Input id="location" name="location" placeholder="Remote (PKT ± 3h)" /></div>
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="description">Job description</Label>
-              <Textarea id="description" name="description" required rows={12} placeholder="Paste the full job description: responsibilities, must-haves, nice-to-haves…" />
+              <Textarea id="description" name="description" required rows={12} placeholder="Paste the full job description: responsibilities, must haves, nice to haves…" />
             </div>
           </CardContent>
         </Card>

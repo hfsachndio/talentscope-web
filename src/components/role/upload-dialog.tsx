@@ -24,7 +24,7 @@ export function UploadDialog({ jobId, sampleKey, open, onOpenChange }: { jobId: 
     if (!fresh.length) return
     setItems((cur) => [...cur, ...fresh])
     let ok = 0
-    // two at a time: fast, but gentle on the free-tier model quota
+
     const queue = [...fresh]
     const worker = async () => {
       for (let it = queue.shift(); it; it = queue.shift()) {

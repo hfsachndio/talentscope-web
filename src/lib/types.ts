@@ -107,7 +107,6 @@ export interface Email {
 
 export interface Memory { id: string; content: string; source: "user" | "agent"; created_at: string }
 
-// ── agent stream events ──────────────────────────────────────────────────────
 export interface Todo { content: string; status: "pending" | "in_progress" | "completed" }
 
 export type AgentEvent = { seq: number; t: number } & (

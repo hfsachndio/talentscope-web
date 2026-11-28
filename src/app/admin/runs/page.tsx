@@ -30,7 +30,7 @@ export default function RunExplorer() {
           <SelectTrigger size="sm" className="w-40"><SelectValue /></SelectTrigger>
           <SelectContent>{["all", "rubric", "screen", "chat", "resume"].map((s) => <SelectItem key={s} value={s}>{s === "all" ? "All workflows" : s}</SelectItem>)}</SelectContent>
         </Select>
-        <span className="text-xs text-muted-foreground">Auto-refreshes every 15s · click a run to inspect its trace</span>
+        <span className="text-xs text-muted-foreground">Refreshes every 15 s · click a run to see its trace</span>
       </div>
       <div className="overflow-hidden rounded-xl border bg-card">
         {!data ? <Skeleton className="m-4 h-64" /> : (

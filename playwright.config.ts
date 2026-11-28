@@ -1,6 +1,5 @@
 import { defineConfig, devices } from "@playwright/test"
 
-/** E2E runs against a deployed URL (production by default; CI passes the Vercel deployment URL). */
 export default defineConfig({
   testDir: "tests/e2e",
   timeout: 60_000,

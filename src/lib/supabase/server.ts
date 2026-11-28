@@ -13,7 +13,7 @@ export async function supabaseServer() {
           try {
             toSet.forEach(({ name, value, options }) => store.set(name, value, options))
           } catch {
-            /* called from a Server Component — the proxy refreshes the session instead */
+
           }
         },
       },

@@ -23,7 +23,7 @@ async function errorFrom(res: Response): Promise<ApiError> {
     const body = await res.json()
     msg = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail ?? body)
   } catch {
-    /* non-JSON error */
+
   }
   return new ApiError(res.status, msg)
 }
@@ -37,7 +37,6 @@ export async function api<T = unknown>(path: string, init: RequestInit = {}): Pr
   return res.json() as Promise<T>
 }
 
-/** POST that returns a Server-Sent Events stream of agent events. */
 export async function streamEvents(path: string, body: unknown, onEvent: (e: AgentEvent) => void,
                                    signal?: AbortSignal): Promise<void> {
   const res = await fetch(`${AGENT_URL}${path}`, {
@@ -63,7 +62,7 @@ export async function streamEvents(path: string, body: unknown, onEvent: (e: Age
           try {
             onEvent(JSON.parse(line.slice(6)) as AgentEvent)
           } catch {
-            /* ignore malformed frame */
+
           }
         }
       }

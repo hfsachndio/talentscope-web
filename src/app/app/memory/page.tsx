@@ -12,7 +12,7 @@ import { db, useMemories } from "@/lib/data"
 import { ago } from "@/lib/format"
 
 const SUGGESTIONS = ["We value candidates who have mentored or trained others", "Prefer people who have worked directly with customers or patients",
-                     "Career changers are welcome if the core skills are evidenced", "Time-zone overlap matters more than location"]
+                     "Career changers are welcome if the core skills are evidenced", "Time zone overlap matters more than location"]
 
 export default function MemoryPage() {
   const { data, isLoading } = useMemories()
@@ -31,7 +31,7 @@ export default function MemoryPage() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <PageHeader title="Hiring memory" subtitle="Long-term preferences the agent applies in every screening — mounted into the Deep Agent as /memories/AGENTS.md." />
+      <PageHeader title="Hiring memory" subtitle="Lasting preferences the agent applies in every screening." />
       <div className="mx-auto grid max-w-3xl gap-6 p-6">
         <Card>
           <CardHeader>

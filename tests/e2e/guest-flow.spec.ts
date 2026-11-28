@@ -1,20 +1,14 @@
 import { expect, type Page, test } from "@playwright/test"
 
-/** Names in the candidate table whose row carries the "Knocked out" badge. */
 async function knockedOut(page: Page) {
   const rows = page.locator("table tbody tr").filter({ has: page.getByText("Knocked out", { exact: true }) })
   return (await rows.locator("td:nth-child(2) .font-medium").allInnerTexts()).sort()
 }
 
-// the first-run guide is covered by its own test; keep it out of the way elsewhere
 test.beforeEach(async ({ page }, info) => {
   if (!info.title.includes("guide")) await page.addInitScript(() => localStorage.setItem("ts:tour:workspace-v1", "done"))
 })
 
-/**
- * Full reviewer path without spending model quota: guest session → sample-role picker (pre-labelled
- * facts, deterministic knockouts) → workspace tabs → candidate detail → read-only admin.
- */
 test("guest can load the sample role and explore the workspace", async ({ page }) => {
   await page.goto("/")
   await page.getByRole("button", { name: /Try it with sample CVs/ }).first().click()
@@ -25,13 +19,13 @@ test("guest can load the sample role and explore the workspace", async ({ page }
   await expect(page.getByRole("heading", { name: "Customer Success Manager" })).toBeVisible()
   const rows = page.locator("table tbody tr")
   await expect(rows).toHaveCount(5)
-  await expect.poll(() => knockedOut(page)).toEqual(["Tom Becker"])   // 12-week notice vs 6 max
+  await expect.poll(() => knockedOut(page)).toEqual(["Tom Becker"])
 
   await page.getByRole("tab", { name: "Rubric & rules" }).click()
   await expect(page.getByText("Knockout rules").first()).toBeVisible()
 
   await page.getByRole("tab", { name: /Shortlist/ }).click()
-  await expect(page.getByText(/4 candidates still to screen/)).toBeVisible()   // cards appear once scored
+  await expect(page.getByText(/4 candidates still to screen/)).toBeVisible()
   await expect(page.getByRole("button", { name: "Shortlist", exact: true })).toBeDisabled()
 
   await page.getByRole("tab", { name: "Candidates" }).click()
@@ -57,7 +51,7 @@ test("the same harness serves other professions (ICU nursing sample)", async ({ 
   await expect(page).toHaveURL(/\/app\/roles\/[0-9a-f-]+/, { timeout: 30_000 })
   await expect(page.getByRole("heading", { name: /Registered Nurse/ })).toBeVisible()
   await expect(page.locator("table tbody tr")).toHaveCount(5)
-  await expect.poll(() => knockedOut(page)).toEqual(["Ahmed Raza", "Chloe Martin"])  // no ACLS · 1 year
+  await expect.poll(() => knockedOut(page)).toEqual(["Ahmed Raza", "Chloe Martin"])
 })
 
 test("first-run guide walks through the workspace and can be reopened", async ({ page }) => {
@@ -76,7 +70,7 @@ test("first-run guide walks through the workspace and can be reopened", async ({
   await page.reload()
   await expect(page.getByRole("heading", { name: /Senior Accountant/ })).toBeVisible()
   await page.waitForTimeout(1200)
-  await expect(guide).toBeHidden()                                   // only once
+  await expect(guide).toBeHidden()
   await page.getByRole("button", { name: "Show the guide" }).click()
   await expect(guide).toContainText("Welcome to TalentScope")
 })

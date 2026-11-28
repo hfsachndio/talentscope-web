@@ -49,9 +49,9 @@ export default function AdminHealth() {
         <Stat label="Model fallback rate" value={pct(t.fallbacks, t.runs)} hint="main → fallback model on overload" tone={t.fallbacks / Math.max(1, t.runs) > 0.25 ? "warn" : undefined} />
         <Stat label="Tokens" value={compact(t.tokens)} hint={`${t.avg_llm_calls.toFixed(1)} model calls per run`} />
         <Stat label="Users" value={data.people.users} hint={`${data.people.guests} guests · ${data.people.new_24h} new in 24h`} />
-        <Stat label="Last eval · band accuracy" value={data.last_eval ? `${Math.round(data.last_eval.metrics.band_accuracy * 100)}%` : "—"}
+        <Stat label="Last eval · band accuracy" value={data.last_eval ? `${Math.round(data.last_eval.metrics.band_accuracy * 100)}%` : "n/a"}
               hint={data.last_eval ? <Link href="/admin/evals" className="text-brand hover:underline">knockouts {Math.round(data.last_eval.metrics.knockout_accuracy * 100)}% · view suite</Link> : <Link href="/admin/evals" className="text-brand hover:underline">Run the eval suite</Link>} />
-        <Stat label="Schema" value={data.migrations.latest ?? "—"} hint={data.migrations.pending.length ? `${data.migrations.pending.length} pending migration(s)` : "all migrations applied"} tone={data.migrations.pending.length ? "warn" : undefined} />
+        <Stat label="Schema" value={data.migrations.latest ?? "n/a"} hint={data.migrations.pending.length ? `${data.migrations.pending.length} pending migration(s)` : "all migrations applied"} tone={data.migrations.pending.length ? "warn" : undefined} />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
@@ -71,7 +71,7 @@ export default function AdminHealth() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle className="text-base">Latency</CardTitle><CardDescription>Per-day p50 and p95 run duration</CardDescription></CardHeader>
+          <CardHeader><CardTitle className="text-base">Latency</CardTitle><CardDescription>Daily p50 and p95 run duration</CardDescription></CardHeader>
           <CardContent className="h-64">
             <ResponsiveContainer>
               <LineChart data={daily}>
@@ -114,9 +114,9 @@ export default function AdminHealth() {
               </div>
             ))}
             <div className="mt-4 space-y-1.5 border-t pt-3 text-xs text-muted-foreground">
-              <div className="flex items-center gap-1.5"><DatabaseIcon className="size-3.5" />Migrations applied: {data.migrations.applied.join(", ") || "—"}</div>
+              <div className="flex items-center gap-1.5"><DatabaseIcon className="size-3.5" />Migrations applied: {data.migrations.applied.join(", ") || "n/a"}</div>
               <div className="flex items-center gap-1.5"><CheckCircle2Icon className="size-3.5 text-success" />LangGraph checkpoints in Supabase Postgres</div>
-              <div className="flex items-center gap-1.5"><FlaskConicalIcon className="size-3.5" />Prompt/model changes are audited — see Model &amp; prompts</div>
+              <div className="flex items-center gap-1.5"><FlaskConicalIcon className="size-3.5" />Prompt and model changes are recorded in the audit log</div>
             </div>
           </CardContent>
         </Card>

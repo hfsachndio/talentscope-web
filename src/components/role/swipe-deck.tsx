@@ -23,7 +23,7 @@ export function SwipeDeck({ job, candidates, scorecards, flags, rubric, onOpen, 
   job: Job; candidates: Candidate[]; scorecards?: Map<string, Scorecard>; flags?: Map<string, RedFlag[]>
   rubric: Rubric | null | undefined; onOpen: (id: string) => void; onScreen: () => void; canScreen: boolean
 }) {
-  // decisions made here (for undo), and ids whose save is in flight so the card leaves instantly
+
   const [history, setHistory] = React.useState<{ id: string; stage: Decision; name: string }[]>([])
   const [pending, setPending] = React.useState<string[]>([])
   const [leaving, setLeaving] = React.useState<{ id: string; dir: 1 | -1 } | null>(null)
@@ -33,8 +33,7 @@ export function SwipeDeck({ job, candidates, scorecards, flags, rubric, onOpen, 
   const rejected = candidates.filter((c) => c.stage === "rejected")
   const unscreened = candidates.filter((c) => c.score == null && c.knockout_passed !== false).length
   const root = React.useRef<HTMLDivElement>(null)
-  // take keyboard focus from the tab bar so ← / → swipe instead of switching tabs
-  // (after the click that opened the tab has finished moving focus to the tab button)
+
   React.useEffect(() => {
     const t = setTimeout(() => root.current?.focus({ preventScroll: true }), 60)
     return () => clearTimeout(t)
@@ -63,16 +62,14 @@ export function SwipeDeck({ job, candidates, scorecards, flags, rubric, onOpen, 
     toast.message(`Undid ${last.stage === "shortlisted" ? "shortlist" : "reject"} for ${last.name}`)
   }, [history, job.id])
 
-  // keyboard: ← reject · → shortlist · Backspace / Z undo · Enter open scorecard
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null
       if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable || el.closest("[role=separator]"))) return
-      // a visible sheet, dialog or the guide is open (closing ones linger with data-state=closed, and
-      // pages Next keeps mounted for back navigation are hidden)
+
       const blocking = document.querySelectorAll<HTMLElement>('[role=dialog][data-state=open], [role=alertdialog][data-state=open], [aria-label^="Guide:"]')
       if ([...blocking].some((d) => d.checkVisibility?.() ?? d.offsetParent !== null)) return
-      // tabs switch on click only (manual activation), so arrows always belong to the deck
+
       if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && top) {
         e.preventDefault()
         root.current?.focus({ preventScroll: true })
@@ -182,7 +179,6 @@ function SwipeCard({ c, depth, job, rubric, sc, flags, leaving, onDecide, onOpen
       }}
       onPointerCancel={() => { start.current = null; setDragging(false); setDx(0) }}
     >
-      {/* swipe stamps */}
       <div className="pointer-events-none absolute top-6 left-6 z-10 -rotate-12 rounded-lg border-4 border-success px-3 py-1 text-2xl font-black tracking-wider text-success" style={{ opacity: like }}>SHORTLIST</div>
       <div className="pointer-events-none absolute top-6 right-6 z-10 rotate-12 rounded-lg border-4 border-danger px-3 py-1 text-2xl font-black tracking-wider text-danger" style={{ opacity: nope }}>REJECT</div>
 
@@ -264,7 +260,7 @@ function Tally({ title, tone, people, onOpen }: { title: string; tone: "success"
             <li key={p.id}>
               <button type="button" onClick={() => onOpen(p.id)} className="flex w-full items-center justify-between gap-2 rounded-md px-1.5 py-1 text-left text-sm hover:bg-muted">
                 <span className="truncate">{p.display_name}</span>
-                <span className="font-mono text-xs text-muted-foreground">{p.score != null ? Math.round(p.score) : "—"}</span>
+                <span className="font-mono text-xs text-muted-foreground">{p.score != null ? Math.round(p.score) : "n/a"}</span>
               </button>
             </li>
           ))}

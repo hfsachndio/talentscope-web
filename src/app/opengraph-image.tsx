@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og"
 
-export const alt = "TalentScope — evidence-based AI screening for any role"
+export const alt = "TalentScope, AI screening for any role"
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
@@ -17,7 +17,7 @@ export default function OpengraphImage() {
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.05 }}>From a stack of CVs to a shortlist you can defend.</div>
           <div style={{ fontSize: 30, color: "#9aa7b4" }}>
-            LangGraph Deep Agent - blind scoring, verified evidence, human-approved outreach, any role
+            LangGraph Deep Agent · blind scoring, verified evidence, human approved outreach, any role
           </div>
         </div>
         <div style={{ display: "flex", gap: 14, fontSize: 24, color: "#5fd3c4" }}>

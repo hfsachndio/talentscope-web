@@ -17,7 +17,7 @@ export function ScoreRing({ score, size = 44, className }: { score: number | nul
                 style={{ transition: "stroke-dashoffset .8s ease" }} />
       </svg>
       <span className={cn("absolute font-mono text-[13px] font-semibold tabular-nums", scoreTone(score))}>
-        {score == null ? "—" : Math.round(score)}
+        {score == null ? "n/a" : Math.round(score)}
       </span>
     </div>
   )

@@ -8,7 +8,6 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 
-/** In-app replacement for window.confirm(): accessible, themed, and shows progress while it acts. */
 export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, destructive, onConfirm }: {
   open: boolean; onOpenChange: (o: boolean) => void; title: string; description: string
   confirmLabel: string; destructive?: boolean; onConfirm: () => Promise<void> | void

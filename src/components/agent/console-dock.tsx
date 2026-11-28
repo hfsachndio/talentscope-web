@@ -28,11 +28,10 @@ const snapshot = () => (cache ??= load())
 const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn) } }
 function save(patch: Partial<Layout>) {
   cache = { ...snapshot(), ...patch }
-  try { localStorage.setItem(KEY, JSON.stringify(cache)) } catch { /* storage unavailable */ }
+  try { localStorage.setItem(KEY, JSON.stringify(cache)) } catch {  }
   listeners.forEach((fn) => fn())
 }
 
-/** Console layout shared across the app and remembered between visits. */
 export function useConsoleLayout() {
   const layout = React.useSyncExternalStore(subscribe, snapshot, () => DEFAULT)
   return { layout, update: save }
@@ -40,7 +39,6 @@ export function useConsoleLayout() {
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 
-/** Drag with the pointer; `onMove` gets the distance from where the drag started. */
 function useDrag(onMove: (dx: number, dy: number) => void, onEnd?: () => void) {
   return (e: React.PointerEvent) => {
     if ((e.target as HTMLElement).closest("button")) return

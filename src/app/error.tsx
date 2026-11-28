@@ -12,7 +12,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
       <div className="max-w-md">
         <LogoMark className="mx-auto size-10" />
         <h1 className="mt-5 text-2xl font-semibold tracking-tight">Something went wrong</h1>
-        <p className="mt-2 text-muted-foreground">An unexpected error occurred. Your data is safe — try again, or head back to the workspace.</p>
+        <p className="mt-2 text-muted-foreground">An unexpected error occurred. Your data is safe. Try again, or head back to the workspace.</p>
         {error.digest && <p className="mt-2 font-mono text-xs text-muted-foreground">ref {error.digest}</p>}
         <div className="mt-6 flex justify-center gap-2">
           <Button onClick={reset}><RotateCcwIcon className="size-4" />Try again</Button>

@@ -9,7 +9,7 @@ import { useAgentRun } from "@/hooks/use-agent-run"
 import { cn } from "@/lib/utils"
 
 const PROMPTS = [
-  "Who has the strongest evidence for our most important must-have? Quote it.",
+  "Who has the strongest evidence for our most important must have? Quote it.",
   "Compare the top two candidates and tell me who to interview first.",
   "Which candidates have led or trained other people?",
   "Remember that we value candidates who have mentored others.",
@@ -35,7 +35,7 @@ export function AskPanel() {
           <div className="mx-auto max-w-lg py-6 text-center">
             <div className="mx-auto mb-3 grid size-10 place-items-center rounded-xl bg-brand-soft text-brand"><BotIcon className="size-5" /></div>
             <div className="font-medium">Ask about this candidate pool</div>
-            <p className="mt-1 text-sm text-muted-foreground">The agent plans, searches every CV (semantic + keyword), delegates to sub-agents and answers with evidence. Conversation memory is kept per role.</p>
+            <p className="mt-1 text-sm text-muted-foreground">The agent plans, searches every CV (semantic + keyword), delegates to subagents and answers with evidence. Conversation memory is kept per role.</p>
             <div className="mt-5 grid gap-2 text-left">
               {PROMPTS.map((p) => (
                 <button key={p} onClick={() => send(p)} disabled={busy}
@@ -50,7 +50,7 @@ export function AskPanel() {
             </div>
             <div className={cn("max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed", m.role === "user" && "whitespace-pre-wrap",
                                m.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted/60")}>
-              {m.role === "assistant" && m.text ? <Markdown text={m.text} /> : m.text || (m.pending ? <span className="flex items-center gap-2 text-muted-foreground"><Loader2Icon className="size-3.5 animate-spin" />Working — watch the console</span> : "")}
+              {m.role === "assistant" && m.text ? <Markdown text={m.text} /> : m.text || (m.pending ? <span className="flex items-center gap-2 text-muted-foreground"><Loader2Icon className="size-3.5 animate-spin" />Working, watch the console</span> : "")}
             </div>
           </div>
         ))}

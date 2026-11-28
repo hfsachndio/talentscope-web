@@ -7,7 +7,6 @@ import { mutate as mutateGlobal } from "swr"
 import { agent, ApiError } from "@/lib/agent"
 import type { ActionRequest, AgentEvent, Decision, Todo } from "@/lib/types"
 
-/** A node in the console timeline: a sub-agent (with nested tools) or a tool call. */
 export interface TraceNode {
   id: string
   kind: "agent" | "tool"
@@ -81,7 +80,7 @@ export function reduce(view: RunView, e: AgentEvent): RunView {
     case "progress": {
       const note = describeProgress(e)
       if (!note) return view
-      // attach to the most recent running tool (any depth)
+
       const attach = (nodes: TraceNode[]): [TraceNode[], boolean] => {
         for (let i = nodes.length - 1; i >= 0; i--) {
           const n = nodes[i]
@@ -123,7 +122,7 @@ function describeProgress(e: Extract<AgentEvent, { type: "progress" }>): string 
     case "scoring":
       return d.status === "done"
         ? `${d.candidate} scored ${d.score} · ${String(d.recommendation).replace("_", " ")}${Number(d.quotes_dropped) ? ` · ${d.quotes_dropped} unverifiable quote(s) rejected` : ""}`
-        : `${d.candidate} — blind scoring…`
+        : `${d.candidate}: blind scoring…`
     case "knockouts": return `${d.passed} passed · ${d.failed} failed hard requirements`
     case "rubric_saved": return `Rubric v${d.version} saved (${d.count} criteria)`
     case "moved": return `${d.candidate} → ${d.stage}`
@@ -182,16 +181,16 @@ export function AgentRunProvider({ jobId, children }: { jobId: string; children:
             const last = copy[copy.length - 1]
             if (last?.role === "assistant" && last.pending) {
               copy[copy.length - 1] = { ...last, runId: local.runId ?? undefined, pending: e.type !== "done",
-                                        text: paused ? "⏸ Draft ready — review and approve it in the agent console." : local.answer }
+                                        text: paused ? "⏸ Draft ready. Review and approve it in the agent console." : local.answer }
             }
             return copy
           })
         }
-        // the answer after an approval belongs in the conversation too
+
         if (kind === "resume" && e.type === "done" && local.answer) {
           setChat((c) => (c.length ? [...c, { role: "assistant", text: local.answer, runId: local.runId ?? undefined }] : c))
         }
-        // refresh data views as tools finish (throttled), so the board updates live
+
         if (e.type === "tool_end" && Date.now() - lastNotify > 1200) {
           lastNotify = Date.now()
           notify()
@@ -267,7 +266,6 @@ export function useAgentRun() {
   return ctx
 }
 
-/** Re-run `fn` whenever an agent run (or a tool inside it) finishes. */
 export function useRefreshOnAgent(fn: () => void) {
   const { onFinished } = useAgentRun()
   const ref = React.useRef(fn)

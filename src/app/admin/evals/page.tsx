@@ -14,7 +14,7 @@ import { type EvalRun, useEvals } from "@/lib/admin"
 import { ago, ms } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
-const P = (v: number | null | undefined) => (v == null ? "—" : `${Math.round(v * 100)}%`)
+const P = (v: number | null | undefined) => (v == null ? "n/a" : `${Math.round(v * 100)}%`)
 
 export default function EvalsPage() {
   const { data, mutate } = useEvals()
@@ -39,15 +39,15 @@ export default function EvalsPage() {
         <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl">
             <CardTitle className="flex items-center gap-2 text-base"><FlaskConicalIcon className="size-4 text-brand" />Screening quality suite</CardTitle>
-            <CardDescription className="mt-1">Runs the blind scorer on 15 labelled CVs across three very different roles (customer success, ICU nursing, accounting), each against its own gold rubric, and checks: recommendation band, score range, deterministic knockouts, whether the strongest candidate in each role ranks first, and evidence precision (share of quotes that are truly verbatim before the verifier drops fabrications). Re-run after any model or prompt change to catch regressions.</CardDescription>
+            <CardDescription className="mt-1">Runs the blind scorer on 15 labelled CVs across three very different roles (customer success, ICU nursing, accounting), each against its own gold rubric, and checks: recommendation band, score range, deterministic knockouts, whether the strongest candidate in each role ranks first, and evidence precision (share of quotes that are truly verbatim before the verifier drops fabrications). Rerun after any model or prompt change to catch regressions.</CardDescription>
           </div>
           <Button onClick={run} disabled={running}>{running ? <Loader2Icon className="size-4 animate-spin" /> : <PlayIcon className="size-4" />}{running ? "Running (~30s)…" : "Run eval suite"}</Button>
         </CardHeader>
-        {data?.read_only && <CardContent className="pt-0 text-xs text-muted-foreground">Reviewers can trigger one run every 10 minutes (shared free-tier quota). Admins can run any time.</CardContent>}
+        {data?.read_only && <CardContent className="pt-0 text-xs text-muted-foreground">Reviewers can trigger one run every 10 minutes (shared free tier quota). Admins can run any time.</CardContent>}
       </Card>
 
       {!data ? <Skeleton className="h-64" /> : !current ? (
-        <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">No eval runs yet — run the suite to get a baseline.</div>
+        <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">No eval runs yet. Run the suite to get a baseline.</div>
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -66,12 +66,12 @@ export default function EvalsPage() {
                 <TableBody>
                   {current.results.map((c) => (
                     <TableRow key={`${c.role}-${c.case}`}>
-                      <TableCell className="text-xs text-muted-foreground">{c.role_title ?? "—"}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground">{c.role_title ?? "n/a"}</TableCell>
                       <TableCell className="font-medium">{c.name ?? c.case}{c.strongest && <Badge variant="outline" className="ml-2 text-[10px]">top pick</Badge>}</TableCell>
-                      <TableCell className="text-xs text-muted-foreground">{c.expected.min}–{c.expected.max} · {c.expected.bands.join("/")}{!c.expected.knockout && " · knockout fail"}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground">{c.expected.min} to {c.expected.max} · {c.expected.bands.join("/")}{!c.expected.knockout && " · knockout fail"}</TableCell>
                       <TableCell className="font-mono text-xs">{c.error ? <span className="text-danger">{c.error}</span> : `${c.score} · ${c.recommendation}`}</TableCell>
                       <TableCell><Ok v={c.band_ok} /></TableCell><TableCell><Ok v={c.range_ok} /></TableCell><TableCell><Ok v={c.knockout_ok} /></TableCell>
-                      <TableCell className="text-right font-mono text-xs">{c.quotes_total != null ? `${c.quotes_total - (c.quotes_dropped ?? 0)}/${c.quotes_total}` : "—"}</TableCell>
+                      <TableCell className="text-right font-mono text-xs">{c.quotes_total != null ? `${c.quotes_total - (c.quotes_dropped ?? 0)}/${c.quotes_total}` : "n/a"}</TableCell>
                       <TableCell className="text-right font-mono text-xs">{ms(c.latency_ms)}</TableCell>
                     </TableRow>
                   ))}
@@ -98,6 +98,6 @@ export default function EvalsPage() {
 }
 
 function Ok({ v }: { v?: boolean }) {
-  if (v == null) return <span className="text-muted-foreground">—</span>
+  if (v == null) return <span className="text-muted-foreground">n/a</span>
   return v ? <CheckIcon className="size-4 text-success" /> : <XIcon className="size-4 text-danger" />
 }

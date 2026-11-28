@@ -31,17 +31,17 @@ export function scoreStroke(score: number | null | undefined) {
 }
 
 export function ms(n: number | null | undefined) {
-  if (n == null) return "—"
+  if (n == null) return "n/a"
   return n < 1000 ? `${n} ms` : `${(n / 1000).toFixed(n < 10000 ? 1 : 0)} s`
 }
 
 export function compact(n: number | null | undefined) {
-  if (n == null) return "—"
+  if (n == null) return "n/a"
   return Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n)
 }
 
 export function ago(iso: string | null | undefined) {
-  if (!iso) return "—"
+  if (!iso) return "n/a"
   const s = (Date.now() - new Date(iso).getTime()) / 1000
   if (s < 60) return "just now"
   if (s < 3600) return `${Math.floor(s / 60)}m ago`
@@ -54,7 +54,7 @@ export function initials(name: string) {
 }
 
 export const KIND_LABEL: Record<string, string> = {
-  must: "Must-have", nice: "Nice-to-have", red_flag: "Red flag",
+  must: "Must have", nice: "Nice to have", red_flag: "Red flag",
 }
 
 const RULES: Record<string, string> = {
@@ -62,7 +62,6 @@ const RULES: Record<string, string> = {
   work_authorization: "Work authorisation", languages: "Languages",
 }
 
-/** "max_notice_weeks: notice 12 wks vs max 6" → "Notice period: 12 wks vs max 6" */
 export function knockoutReason(reason: string): string {
   const [rule, ...rest] = reason.split(":")
   const detail = rest.join(":").trim().replace(/^notice /, "")

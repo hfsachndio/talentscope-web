@@ -2,7 +2,6 @@ import { NextResponse, type NextRequest } from "next/server"
 
 import { supabaseServer } from "@/lib/supabase/server"
 
-/** Email-confirmation / magic-link landing: exchange the code for a session cookie. */
 export async function GET(request: NextRequest) {
   const url = new URL(request.url)
   const code = url.searchParams.get("code")

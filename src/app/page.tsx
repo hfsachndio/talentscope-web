@@ -29,7 +29,6 @@ export default function Landing() {
         </div>
       </header>
 
-      {/* ── hero ─────────────────────────────────────────────────────────── */}
       <section className="relative">
         <div className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)]" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-16 pb-20 lg:grid-cols-[1.05fr_1fr] lg:pt-24">
@@ -41,7 +40,7 @@ export default function Landing() {
               From a stack of CVs to a shortlist you can <span className="text-brand">defend.</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-              Paste any job description — nurse, accountant, engineer, account manager. TalentScope builds the rubric, screens
+              Paste any job description: nurse, accountant, engineer, account manager. TalentScope builds the rubric, screens
               every CV <strong className="text-foreground">blind</strong> to names and demographics, quotes the CV for every
               score, flags padded claims, and drafts outreach that waits for your approval.
             </p>
@@ -50,19 +49,18 @@ export default function Landing() {
               <GuestStart variant="outline">Start with your own role</GuestStart>
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              No signup needed — private guest workspace. Samples span customer success, ICU nursing and accounting; all CVs are fictional.
+              No signup needed. You get a private guest workspace, and every sample CV is fictional.
             </p>
           </div>
           <HeroConsole />
         </div>
       </section>
 
-      {/* ── proof strip ──────────────────────────────────────────────────── */}
       <section className="border-y bg-muted/30">
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-5 py-8 md:grid-cols-4">
           {[
             { icon: EyeOffIcon, t: "Blind first pass", d: "Scorer never sees name, photo, age or gender" },
-            { icon: BadgeCheckIcon, t: "Verified evidence", d: "Every quote is checked against the CV — fabrications are dropped" },
+            { icon: BadgeCheckIcon, t: "Verified evidence", d: "Every quote is checked against the CV, and made up ones are dropped" },
             { icon: FilterIcon, t: "Rules before AI", d: "Knockouts are deterministic code, applied equally" },
             { icon: HandIcon, t: "Human approval", d: "Emails pause the agent until you approve or edit" },
           ].map(({ icon: Icon, t, d }) => (
@@ -74,12 +72,11 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ── workflow ─────────────────────────────────────────────────────── */}
       <section id="how" className="mx-auto max-w-6xl px-5 py-20">
-        <SectionTitle eyebrow="The workflow" title="One job, done properly" sub="A recruiter's real screening loop — not a chat box with a prompt." />
+        <SectionTitle eyebrow="The workflow" title="One job, done properly" sub="A recruiter's real screening loop, not a chat box with a prompt." />
         <ol className="mt-10 grid gap-4 md:grid-cols-4">
           {[
-            { icon: ListChecksIcon, t: "Rubric from any JD", d: "The rubric-builder sub-agent turns any job description — clinical, finance, sales, tech — into weighted must-haves, nice-to-haves and red flags. You can edit every line." },
+            { icon: ListChecksIcon, t: "Rubric from any JD", d: "The rubric builder turns any job description (clinical, finance, sales, tech) into weighted must haves, nice to haves and red flags. You can edit every line." },
             { icon: FileSearchIcon, t: "Upload CVs", d: "PDF or DOCX. Parsed, facts extracted, identity redacted, indexed for semantic + keyword search." },
             { icon: ScaleIcon, t: "Screen with receipts", d: "Knockouts → blind scoring → evidence check → red flags → ranked shortlist, all streamed live." },
             { icon: MailCheckIcon, t: "Swipe & act", d: "Swipe through candidate cards to shortlist or reject, ask the pool questions, and approve outreach before it goes out." },
@@ -96,14 +93,13 @@ export default function Landing() {
         </ol>
       </section>
 
-      {/* ── harness ──────────────────────────────────────────────────────── */}
       <section id="harness" className="border-t bg-muted/20">
         <div className="mx-auto max-w-6xl px-5 py-20">
-          <SectionTitle eyebrow="Under the hood" title="A real agent harness" sub="Planning, sub-agents, domain skills, long-term memory, deterministic tools and a human in the loop — persisted in Supabase so a run can pause on one request and resume on another." />
+          <SectionTitle eyebrow="Under the hood" title="A real agent harness" sub="Planning, subagents, domain skills, long term memory, rule based tools and a human in the loop, saved in Supabase so a run can pause on one request and resume on another." />
           <HarnessDiagram />
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {[
-              { icon: ShieldCheckIcon, t: "Guardrails in code", d: "Weighted arithmetic, knockout rules, quote verification and timeline checks are plain Python — auditable and unit-tested." },
+              { icon: ShieldCheckIcon, t: "Guardrails in code", d: "Weighted arithmetic, knockout rules, quote verification and timeline checks are plain, tested code that anyone can audit." },
               { icon: GaugeIcon, t: "Observable", d: "Every run records its trace, tokens, latency and model fallbacks. Admins get health charts and a run explorer." },
               { icon: GitBranchIcon, t: "Evaluated", d: "A labelled eval suite measures band accuracy, knockout accuracy, ranking and evidence precision on demand." },
             ].map(({ icon: Icon, t, d }) => (
@@ -117,13 +113,12 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ── CTA ──────────────────────────────────────────────────────────── */}
       <section className="mx-auto max-w-6xl px-5 py-20">
         <div className="relative overflow-hidden rounded-2xl border bg-console px-8 py-12 text-console-foreground">
           <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-brand/30 blur-3xl" />
           <div className="relative max-w-2xl">
             <h2 className="text-3xl font-semibold tracking-tight">See it screen a role in under a minute.</h2>
-            <p className="mt-3 text-console-muted">Pick a sample — Customer Success Manager, ICU Registered Nurse or Senior Accountant — each with five fictional CVs and deliberate edge cases: keyword-stuffers, overlapping dates, missing certifications. Or paste your own job description.</p>
+            <p className="mt-3 text-console-muted">Open the full demo workspace or pick a sample role: Customer Success Manager, ICU Registered Nurse or Senior Accountant. Each has five fictional CVs with deliberate edge cases such as keyword stuffing, overlapping dates and missing certifications. Or paste your own job description.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <GuestStart sample />
               <Button asChild size="lg" variant="outline" className="border-console-border bg-transparent text-console-foreground hover:bg-white/5 hover:text-console-foreground">
@@ -160,14 +155,14 @@ function SectionTitle({ eyebrow, title, sub }: { eyebrow: string; title: string;
 
 function HeroConsole() {
   const lines: { t: string; who: string; text: string; tone?: string }[] = [
-    { t: "0.0s", who: "plan", text: "☑ knockouts  ☑ blind scoring  ◐ shortlist  ○ summary", tone: "text-console-foreground" },
-    { t: "0.4s", who: "tool", text: "apply_knockouts → 3 passed · 2 failed (ACLS missing, min_years)" },
-    { t: "1.1s", who: "tool", text: "score_candidates ×3  — redacted CVs only" },
+    { t: "0.0s", who: "plan", text: "☑ knockouts  ☑ blind scoring  ◐ summary  ○ your decision", tone: "text-console-foreground" },
+    { t: "0.4s", who: "tool", text: "knockouts → 3 passed · 2 failed (ACLS missing, too little experience)" },
+    { t: "1.1s", who: "tool", text: "blind scoring ×3 · redacted CVs only" },
     { t: "6.8s", who: "  ↳", text: "C-7F2A scored 91 · strong yes" },
     { t: "7.2s", who: "  ↳", text: "C-19BE scored 38 · no · 2 unverifiable quotes rejected", tone: "text-amber-300" },
-    { t: "7.9s", who: "flag", text: "overlapping full-time roles for 18 months", tone: "text-rose-300" },
-    { t: "8.6s", who: "tool", text: "move_candidate → Grace Okonkwo · shortlisted" },
-    { t: "9.3s", who: "task", text: "outreach-writer · draft_email ⏸ awaiting your approval", tone: "text-teal-300" },
+    { t: "7.9s", who: "flag", text: "overlapping full time roles for 18 months", tone: "text-rose-300" },
+    { t: "8.6s", who: "you", text: "swiped right → Grace Okonkwo shortlisted" },
+    { t: "9.3s", who: "task", text: "outreach writer · invite draft ⏸ waiting for your approval", tone: "text-teal-300" },
   ]
   return (
     <div className="relative">
@@ -188,7 +183,7 @@ function HeroConsole() {
           ))}
         </div>
         <div className="flex items-center justify-between border-t border-console-border px-4 py-2 text-[11px]">
-          <span>gemini-flash-lite · 7 LLM calls · 14.2k tokens</span>
+          <span>Gemini Flash Lite · 3 model calls · 9.8 s</span>
           <span className="flex items-center gap-1"><UsersIcon className="size-3" /> ICU nurse · 5 CVs</span>
         </div>
       </div>
@@ -198,9 +193,9 @@ function HeroConsole() {
 
 function HarnessDiagram() {
   const subs = [
-    { n: "rubric-builder", d: "JD → weighted rubric", tools: "get_job_context · save_rubric" },
-    { n: "outreach-writer", d: "Invites & rejections", tools: "draft_email ⏸ approval" },
-    { n: "pool-researcher", d: "Questions across all CVs", tools: "search_candidate_pool (hybrid)" },
+    { n: "Rubric builder", d: "Job description → weighted rubric", tools: "reads the job · saves the rubric" },
+    { n: "Outreach writer", d: "Invites and rejections", tools: "drafts email ⏸ waits for approval" },
+    { n: "Pool researcher", d: "Questions across all CVs", tools: "hybrid search with quotes" },
   ]
   return (
     <div className="mt-10 rounded-2xl border bg-card p-6">
@@ -208,11 +203,11 @@ function HarnessDiagram() {
         <div className="flex flex-wrap items-center gap-2">
           <SparklesIcon className="size-4 text-brand" />
           <span className="font-semibold">Orchestrator</span>
-          <span className="text-sm text-muted-foreground">gemini-flash-lite · multi-model fallback · circuit breaker · call limits</span>
+          <span className="text-sm text-muted-foreground">Gemini Flash Lite · fallback across six models · circuit breaker · call limits</span>
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {["write_todos", "virtual files", "skills/", "memory", "get_job_context", "apply_knockouts", "score_candidates", "move_candidate", "compare_candidates", "remember_preference"].map((t) => (
-            <span key={t} className="rounded-md border bg-background px-2 py-0.5 font-mono text-[11.5px]">{t}</span>
+          {["plan", "scratch files", "skills", "memory", "job context", "knockouts", "blind scoring", "move candidate", "compare", "remember preference"].map((t) => (
+            <span key={t} className="rounded-md border bg-background px-2 py-0.5 text-xs">{t}</span>
           ))}
         </div>
       </div>
@@ -220,14 +215,14 @@ function HarnessDiagram() {
       <div className="grid gap-3 sm:grid-cols-3">
         {subs.map((s) => (
           <div key={s.n} className="rounded-xl border bg-background p-4">
-            <div className="font-mono text-[13px] font-semibold">{s.n}</div>
+            <div className="text-sm font-semibold">{s.n}</div>
             <div className="mt-1 text-sm text-muted-foreground">{s.d}</div>
-            <div className="mt-3 font-mono text-[11px] text-brand">{s.tools}</div>
+            <div className="mt-3 text-xs text-brand">{s.tools}</div>
           </div>
         ))}
       </div>
       <div className="mt-5 grid gap-3 text-center text-xs text-muted-foreground sm:grid-cols-3">
-        <div className="rounded-lg border border-dashed p-3"><b className="text-foreground">Skills</b> · scoring-guide, competency-frameworks, fair-hiring, outreach-style</div>
+        <div className="rounded-lg border border-dashed p-3"><b className="text-foreground">Skills</b> · scoring guide, competency frameworks, fair hiring, outreach style</div>
         <div className="rounded-lg border border-dashed p-3"><b className="text-foreground">Supabase</b> · Postgres + RLS, pgvector, Storage, LangGraph checkpoints</div>
         <div className="rounded-lg border border-dashed p-3"><b className="text-foreground">Next.js</b> · live SSE trace, approvals, swipe deck, admin</div>
       </div>

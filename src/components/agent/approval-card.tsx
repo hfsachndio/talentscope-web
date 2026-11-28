@@ -9,7 +9,6 @@ import { Textarea } from "@/components/ui/textarea"
 import { useAgentRun } from "@/hooks/use-agent-run"
 import type { Decision } from "@/lib/types"
 
-/** Human-in-the-loop: the agent is paused on draft_email until the recruiter decides. */
 export function ApprovalCard() {
   const { view, decide } = useAgentRun()
   const requests = view.interrupt?.requests ?? []
@@ -35,7 +34,7 @@ export function ApprovalCard() {
       <div className="mb-2 flex items-center gap-2 text-[13px] font-medium text-amber-200">
         <HandIcon className="size-4" /> Waiting for your approval
       </div>
-      <p className="mb-3 text-[12px] text-console-muted">The outreach-writer drafted {requests.length === 1 ? "this email" : `${requests.length} emails`}. Nothing is saved until you approve; edits are applied before the tool runs.</p>
+      <p className="mb-3 text-[12px] text-console-muted">The outreach writer drafted {requests.length === 1 ? "this email" : `${requests.length} emails`}. Nothing is saved until you approve; edits are applied before the tool runs.</p>
       <div className="space-y-3">
         {requests.map((r, i) => (
           <div key={i} className="rounded-md border border-console-border bg-black/20 p-2.5">

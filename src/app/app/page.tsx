@@ -30,7 +30,7 @@ export default function Overview() {
                       <CardTitle className="truncate text-base">{j.title}</CardTitle>
                       {j.is_sample && <Badge variant="outline" className="ml-auto">sample</Badge>}
                     </div>
-                    <CardDescription className="line-clamp-2">{[j.department, j.location].filter(Boolean).join(" · ") || "—"}</CardDescription>
+                    <CardDescription className="line-clamp-2">{[j.department, j.location].filter(Boolean).join(" · ") || "n/a"}</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <RoleStats cands={j.candidates ?? []} />
@@ -45,7 +45,7 @@ export default function Overview() {
             {samplesLoaded < 3 && (
               <Card className="border-dashed">
                 <CardHeader><CardTitle className="text-base">Want a demo dataset?</CardTitle>
-                  <CardDescription>Load a sample role — customer success, ICU nursing or accounting — each with five fictional CVs.</CardDescription></CardHeader>
+                  <CardDescription>Load the full demo workspace, or one sample role with five fictional CVs.</CardDescription></CardHeader>
                 <CardContent><GuestStart sample size="default" variant="outline">Load a sample role</GuestStart></CardContent>
               </Card>
             )}
@@ -84,7 +84,7 @@ function EmptyState() {
         <Card className="border-brand/30 bg-brand-soft/30">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base"><SparklesIcon className="size-4 text-brand" />Sample roles</CardTitle>
-            <CardDescription>Customer Success Manager, ICU Registered Nurse or Senior Accountant — five fictional CVs each, with keyword-stuffers, overlapping dates and knockout failures.</CardDescription>
+            <CardDescription>Start with the full demo workspace (a role at every step), or one sample role with five fictional CVs and deliberate edge cases.</CardDescription>
           </CardHeader>
           <CardContent><GuestStart sample size="default">Choose a sample role</GuestStart></CardContent>
         </Card>

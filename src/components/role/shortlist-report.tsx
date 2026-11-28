@@ -65,13 +65,13 @@ export function ShortlistReport({ jobId }: { jobId: string }) {
             <tbody>
               {ranked.map((c, i) => (
                 <tr key={c.id} className="border-b align-top last:border-0">
-                  <td className="py-2.5 pr-2 font-mono text-xs">{c.score != null ? i + 1 : "—"}</td>
+                  <td className="py-2.5 pr-2 font-mono text-xs">{c.score != null ? i + 1 : "n/a"}</td>
                   <td className="py-2.5 pr-3 font-medium">{c.display_name}</td>
-                  <td className="py-2.5 pr-3 text-center font-mono">{c.score != null ? Math.round(c.score) : "—"}</td>
+                  <td className="py-2.5 pr-3 text-center font-mono">{c.score != null ? Math.round(c.score) : "n/a"}</td>
                   <td className="py-2.5 pr-3"><RecBadge rec={c.recommendation} /></td>
                   <td className="py-2.5 pr-3">{STAGES.find((s) => s.id === c.stage)?.label}</td>
                   <td className="py-2.5 text-xs text-muted-foreground">
-                    {c.knockout_passed === false ? `Knocked out — ${c.knockout_reasons.map(knockoutReason).join("; ")}` : c.summary}
+                    {c.knockout_passed === false ? `Knocked out: ${c.knockout_reasons.map(knockoutReason).join("; ")}` : c.summary}
                     {(flags?.get(c.id)?.length ?? 0) > 0 && <div className="mt-1 text-danger">⚑ {Array.from(new Set(flags!.get(c.id)!.map((f) => f.kind.replaceAll("_", " ")))).join(", ")}</div>}
                   </td>
                 </tr>
@@ -87,7 +87,7 @@ export function ShortlistReport({ jobId }: { jobId: string }) {
             </ul>
           </section>
         )}
-        <footer className="border-t pt-4 text-xs text-muted-foreground">Scores were produced by TalentScope from identity-redacted CVs against the rubric above; every criterion score cites verbatim CV evidence. AI recommendations support — they do not replace — the recruiter&apos;s decision.</footer>
+        <footer className="border-t pt-4 text-xs text-muted-foreground">Scores were produced by TalentScope from identity redacted CVs against the rubric above; every criterion score cites verbatim CV evidence. AI recommendations support the recruiter&apos;s decision; they never replace it.</footer>
       </article>
     </div>
   )

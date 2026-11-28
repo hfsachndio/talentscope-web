@@ -50,7 +50,7 @@ export function CandidateTable({ candidates, scorecards, flags, onOpen }: {
             const high = fl.filter((f) => f.severity !== "low").length
             return (
               <TableRow key={c.id} className="cursor-pointer" onClick={() => onOpen(c.id)}>
-                <TableCell className="text-center font-mono text-xs text-muted-foreground">{c.score != null ? i + 1 : "—"}</TableCell>
+                <TableCell className="text-center font-mono text-xs text-muted-foreground">{c.score != null ? i + 1 : "n/a"}</TableCell>
                 <TableCell>
                   <div className="flex items-center gap-1.5 font-medium">
                     {c.display_name}
@@ -73,7 +73,7 @@ export function CandidateTable({ candidates, scorecards, flags, onOpen }: {
                     <span className={cn("flex items-center gap-1 text-xs", high ? "text-danger" : "text-muted-foreground")}>
                       <AlertTriangleIcon className="size-3.5" />{fl.length}
                     </span>
-                  ) : <span className="text-xs text-muted-foreground">—</span>}
+                  ) : <span className="text-xs text-muted-foreground">n/a</span>}
                 </TableCell>
                 <TableCell className="hidden @md:table-cell" onClick={(e) => e.stopPropagation()}>
                   <Select value={c.stage} onValueChange={(v) => db.moveCandidate(c.id, c.job_id, v as Stage)}>

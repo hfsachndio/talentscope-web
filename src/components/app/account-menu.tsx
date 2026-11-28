@@ -39,7 +39,7 @@ export function AccountMenu() {
             <Avatar className="size-7"><AvatarFallback className="bg-brand-soft text-[11px] text-brand">{guest ? <UserIcon className="size-3.5" /> : initials(user?.email ?? "U")}</AvatarFallback></Avatar>
             <div className="min-w-0 text-left">
               <div className="truncate text-sm font-medium">{label}</div>
-              <div className="text-[11px] text-muted-foreground">{user === undefined ? "\u00a0" : guest ? "Not saved — click to keep it" : "Signed in"}</div>
+              <div className="text-[11px] text-muted-foreground">{user === undefined ? "\u00a0" : guest ? "Not saved, click to keep it" : "Signed in"}</div>
             </div>
           </Button>
         </DropdownMenuTrigger>
@@ -69,9 +69,9 @@ function SaveWorkspaceDialog({ open, onOpenChange, onSaved }: { open: boolean; o
     setBusy(false)
     if (error) return toast.error(error.message)
     if (data.user && !data.user.is_anonymous) {
-      toast.success("Workspace saved", { description: "Sign in with this email next time — your roles and candidates are kept." })
+      toast.success("Workspace saved", { description: "Sign in with this email next time. Your roles and candidates are kept." })
     } else {
-      toast.success("Almost there", { description: "Confirm the email we just sent — your roles and candidates stay attached to this account." })
+      toast.success("Almost there", { description: "Confirm the email we just sent. Your roles and candidates stay attached to this account." })
     }
     onSaved()
     onOpenChange(false)

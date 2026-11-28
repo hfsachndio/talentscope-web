@@ -173,7 +173,7 @@ function TraceRow({ node, depth }: { node: TraceNode; depth: number }) {
             <ChevronRightIcon className={cn("size-3 shrink-0 text-console-muted transition-transform", open && "rotate-90", !hasBody && "invisible")} />
             {icon}
             {node.kind === "agent"
-              ? <span><span className="text-console-muted">task → </span><span className={AGENT_COLORS[node.name] ?? "text-sky-300"}>{node.name}</span></span>
+              ? <span><span className="text-console-muted">task → </span><span className={AGENT_COLORS[node.name] ?? "text-sky-300"}>{node.name.replace(/-/g, " ")}</span></span>
               : <span className="text-console-foreground">{node.name}</span>}
             {depth === 0 && node.kind === "tool" && node.agent !== "talentscope" && <span className="text-console-muted">({node.agent})</span>}
             <span className="ml-auto shrink-0 text-[10.5px] text-console-muted tabular-nums">{dur}</span>
@@ -199,7 +199,7 @@ function TraceRow({ node, depth }: { node: TraceNode; depth: number }) {
 
 function Pre({ label, text }: { label: string; text: string }) {
   let pretty = text
-  try { pretty = JSON.stringify(JSON.parse(text), null, 1) } catch { /* not JSON */ }
+  try { pretty = JSON.stringify(JSON.parse(text), null, 1) } catch {  }
   return (
     <div>
       <div className="text-[10px] text-console-muted/70 uppercase">{label}</div>
@@ -212,12 +212,12 @@ function IdleState() {
   return (
     <div className="space-y-4 py-2 font-sans">
       <div className="flex items-center gap-2 text-[13px] text-console-foreground"><CircleDashedIcon className="size-4 text-teal-300" />Ready</div>
-      <p className="text-[13px] text-console-muted">Every agent run streams here live: the orchestrator&apos;s plan, each sub-agent it delegates to, every tool call with its arguments and results, and how long it took.</p>
+      <p className="text-[13px] text-console-muted">Every agent run streams here live: the orchestrator&apos;s plan, each subagent it delegates to, every tool call with its arguments and results, and how long it took.</p>
       <div className="space-y-2 text-[12px]">
         {[
-          ["Build rubric", "rubric-builder reads the JD + skills, saves a weighted rubric"],
+          ["Build rubric", "the rubric builder reads the job description and skills, then saves a weighted rubric"],
           ["Screen", "knockouts → blind scoring → evidence check → summary"],
-          ["Ask / Draft", "pool-researcher, outreach-writer (pauses for approval)"],
+          ["Ask / Draft", "pool researcher, outreach writer (pauses for your approval)"],
         ].map(([a, b]) => (
           <div key={a} className="rounded-md border border-console-border bg-white/[0.03] p-2.5">
             <div className="font-mono text-teal-300">{a}</div>

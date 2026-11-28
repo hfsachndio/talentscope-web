@@ -1,13 +1,12 @@
 "use client"
-/** Data hooks: the browser reads/writes Supabase directly under row-level security. */
+
 import useSWR, { mutate as globalMutate } from "swr"
 
 import { supabaseBrowser } from "@/lib/supabase/client"
 import type { Candidate, Email, Job, Memory, RedFlag, Rubric, Scorecard } from "@/lib/types"
 
 const sb = () => supabaseBrowser()
-// SWR's default deep-compare treats every Map as equal (no enumerable keys), which would swallow
-// updates — compare Maps by reference instead.
+
 const MAP_SAFE = { compare: (a: unknown, b: unknown) => a === b }
 
 async function unwrap<T>(p: PromiseLike<{ data: T | null; error: { message: string } | null }>): Promise<T> {
@@ -94,7 +93,6 @@ export function useProfile() {
   })
 }
 
-// ── mutations ────────────────────────────────────────────────────────────────
 export const db = {
   async createJob(input: Pick<Job, "title" | "department" | "location" | "description" | "knockouts">) {
     const { data: u } = await sb().auth.getUser()
@@ -109,7 +107,7 @@ export const db = {
   },
   async moveCandidate(id: string, jobId: string, stage: Candidate["stage"]) {
     const key = ["candidates", jobId]
-    // optimistic: the table, deck and tallies update before the round trip
+
     await globalMutate(key, (cur?: Candidate[]) => cur?.map((c) => (c.id === id ? { ...c, stage } : c)), { revalidate: false })
     try {
       await unwrap(sb().from("candidates").update({ stage, updated_at: new Date().toISOString() }).eq("id", id).select("id"))

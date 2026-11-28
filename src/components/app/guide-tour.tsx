@@ -12,9 +12,9 @@ export const WORKSPACE_TOUR: TourStep[] = [
   { target: "primary", title: "Your next step, always here", body: "This button walks you through the flow: build the rubric → upload CVs → screen → review the cards." },
   { target: "tab-rubric", title: "Rubric & rules", body: "Weighted criteria the AI scores against, plus hard requirements (years, skills, notice, languages) checked by code. Edit anything." },
   { target: "tab-candidates", title: "Candidates", body: "Every CV ranked by match score. Click a row to see the full scorecard, with a quote from the CV for every score." },
-  { target: "tab-review", title: "Shortlist by swiping", body: "One card per candidate: experience, match score and non-negotiables. Swipe right (→) to shortlist, left (←) to reject. Z undoes." },
+  { target: "tab-review", title: "Shortlist by swiping", body: "One card per candidate: experience, match score and non negotiables. Swipe right (→) to shortlist, left (←) to reject. Z undoes." },
   { target: "tab-ask", title: "Ask the agent", body: "Ask questions about your pool, or ask for an invite or rejection email. Emails wait for your approval before they're saved." },
-  { target: "console", title: "Watch it work", body: "The agent console streams the plan, every tool call and every sub-agent live, with timings. Approvals appear here too." },
+  { target: "console", title: "Watch it work", body: "The agent console streams the plan, every tool call and every subagent live, with timings. Approvals appear here too." },
   { title: "You're set", body: "Reopen this tour anytime from the ? button at the top of the page." },
 ]
 
@@ -26,7 +26,7 @@ export function useTour(key: string) {
   const [open, setOpen] = React.useState(false)
   React.useEffect(() => {
     let seen = true
-    try { seen = localStorage.getItem(storageKey) === "done" } catch { /* storage blocked: skip the tour */ }
+    try { seen = localStorage.getItem(storageKey) === "done" } catch {  }
     if (!seen) {
       const t = setTimeout(() => setOpen(true), 700)
       return () => clearTimeout(t)
@@ -34,12 +34,11 @@ export function useTour(key: string) {
   }, [storageKey])
   const close = React.useCallback(() => {
     setOpen(false)
-    try { localStorage.setItem(storageKey, "done") } catch { /* ignore */ }
+    try { localStorage.setItem(storageKey, "done") } catch {  }
   }, [storageKey])
   return { open, start: () => setOpen(true), close }
 }
 
-/** Render only while open (`{open && <GuideTour …/>}`) so each run starts at step 1. */
 export function GuideTour({ steps, onClose }: { steps: TourStep[]; onClose: () => void }) {
   const open = true
   const [i, setI] = React.useState(0)
@@ -72,14 +71,13 @@ export function GuideTour({ steps, onClose }: { steps: TourStep[]; onClose: () =
 
   if (!open || !step) return null
 
-  // place the card beside the highlighted element, inside the viewport
   const vw = typeof window === "undefined" ? 1200 : window.innerWidth
   const vh = typeof window === "undefined" ? 800 : window.innerHeight
   let style: React.CSSProperties = { left: "50%", top: "50%", transform: "translate(-50%, -50%)" }
   if (rect) {
     const w = Math.min(CARD_W, vw - 24)
     if (rect.height > vh * 0.5) {
-      // tall panel (the console): sit beside it
+
       const left = rect.left > w + 26 ? rect.left - w - 14 : Math.min(rect.right + 14, vw - w - 12)
       style = { left, top: Math.max(12, rect.top + 24), width: w }
     } else {
