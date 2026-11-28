@@ -78,12 +78,15 @@ export function GuideTour({ steps, onClose }: { steps: TourStep[]; onClose: () =
   let style: React.CSSProperties = { left: "50%", top: "50%", transform: "translate(-50%, -50%)" }
   if (rect) {
     const w = Math.min(CARD_W, vw - 24)
-    const below = rect.bottom + 14
-    const fitsBelow = below + 200 < vh
-    const left = rect.width > vw * 0.5 ? rect.left - w - 14 : Math.min(Math.max(12, rect.left + rect.width / 2 - w / 2), vw - w - 12)
-    style = rect.width > vw * 0.25 && rect.height > vh * 0.5
-      ? { left: Math.max(12, left), top: Math.max(12, rect.top + 24), width: w }          // tall panel: card to its left
-      : { left, top: fitsBelow ? below : Math.max(12, rect.top - 214), width: w }
+    if (rect.height > vh * 0.5) {
+      // tall panel (the console): sit beside it
+      const left = rect.left > w + 26 ? rect.left - w - 14 : Math.min(rect.right + 14, vw - w - 12)
+      style = { left, top: Math.max(12, rect.top + 24), width: w }
+    } else {
+      const below = rect.bottom + 14
+      const left = Math.min(Math.max(12, rect.left + rect.width / 2 - w / 2), vw - w - 12)
+      style = { left, top: below + 200 < vh ? below : Math.max(12, rect.top - 214), width: w }
+    }
   }
 
   return (
