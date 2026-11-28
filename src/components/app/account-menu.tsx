@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { ConfirmDialog } from "@/components/app/confirm-dialog"
 import { useUser } from "@/lib/data"
 import { initials } from "@/lib/format"
 import { supabaseBrowser } from "@/lib/supabase/client"
@@ -23,8 +24,8 @@ export function AccountMenu() {
   const guest = user?.is_anonymous
   const label = guest ? "Guest workspace" : user?.email ?? "Account"
 
+  const [confirmOut, setConfirmOut] = React.useState(false)
   async function signOut() {
-    if (guest && !confirm("Guest workspaces can't be recovered after signing out. Sign out anyway?")) return
     await supabaseBrowser().auth.signOut()
     router.push("/")
     router.refresh()
@@ -46,10 +47,14 @@ export function AccountMenu() {
           <DropdownMenuLabel className="truncate">{label}</DropdownMenuLabel>
           <DropdownMenuSeparator />
           {guest && <DropdownMenuItem onSelect={() => setSaveOpen(true)}><SaveIcon className="size-4" />Save my workspace</DropdownMenuItem>}
-          <DropdownMenuItem onSelect={signOut}><LogOutIcon className="size-4" />Sign out</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => (guest ? setConfirmOut(true) : signOut())}><LogOutIcon className="size-4" />Sign out</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <SaveWorkspaceDialog open={saveOpen} onOpenChange={setSaveOpen} onSaved={() => mutate()} />
+      <ConfirmDialog open={confirmOut} onOpenChange={setConfirmOut} destructive confirmLabel="Sign out"
+                     title="Sign out of the guest workspace?"
+                     description="Guest workspaces can't be recovered after signing out. Save it as an account first if you want to keep it."
+                     onConfirm={signOut} />
     </>
   )
 }

@@ -10,6 +10,7 @@ import * as React from "react"
 import { toast } from "sonner"
 
 import { AgentConsole } from "@/components/agent/agent-console"
+import { ConfirmDialog } from "@/components/app/confirm-dialog"
 import { GuideTour, WORKSPACE_TOUR, useTour } from "@/components/app/guide-tour"
 import { ThemeToggle } from "@/components/brand/theme-toggle"
 import { AskPanel } from "@/components/role/ask-panel"
@@ -55,6 +56,7 @@ function Workspace({ jobId }: { jobId: string }) {
   const [upload, setUpload] = React.useState(false)
   const [consoleOpen, setConsoleOpen] = React.useState(true)
   const [mobileConsole, setMobileConsole] = React.useState(false)
+  const [confirmDelete, setConfirmDelete] = React.useState(false)
   useRefreshOnAgent(() => refreshJob(jobId))
   const toReview = buildDeck(candidates ?? []).length
   const tour = useTour("workspace-v1")
@@ -136,10 +138,7 @@ function Workspace({ jobId }: { jobId: string }) {
                   <DropdownMenuItem disabled={busy || !rubric || screened === 0} onSelect={() => start("screen", "Re-screen every candidate who passed knockouts, including those already screened, using the current rubric.")}><RefreshCwIcon className="size-4" />Re-screen everyone</DropdownMenuItem>
                   <DropdownMenuItem asChild><Link href={`/app/roles/${jobId}/report`}><FileBarChartIcon className="size-4" />Shortlist report (PDF/CSV)</Link></DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem variant="destructive" onSelect={async () => {
-                    if (!confirm("Delete this role, its candidates and their CV files? This cannot be undone.")) return
-                    await agent.deleteJob(jobId); refreshJob(jobId); toast.success("Role deleted"); router.push("/app")
-                  }}><Trash2Icon className="size-4" />Delete role</DropdownMenuItem>
+                  <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)}><Trash2Icon className="size-4" />Delete role</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
               <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileConsole(true)} aria-label="Open console"><PanelRightOpenIcon className="size-4" /></Button>
@@ -203,6 +202,14 @@ function Workspace({ jobId }: { jobId: string }) {
       </Sheet>
 
       <CandidateSheet id={open} onClose={() => setOpen(null)} rubric={rubric} scorecard={open ? scorecards?.get(open) : undefined} />
+      <ConfirmDialog open={confirmDelete} onOpenChange={setConfirmDelete} destructive confirmLabel="Delete role"
+                     title={`Delete ${job?.title ?? "this role"}?`}
+                     description="This removes the role, every candidate, their scorecards and their CV files. It cannot be undone."
+                     onConfirm={async () => {
+                       try {
+                         await agent.deleteJob(jobId); refreshJob(jobId); toast.success("Role deleted"); router.push("/app")
+                       } catch (e) { toast.error(e instanceof Error ? e.message : "Could not delete the role") }
+                     }} />
       {tour.open && <GuideTour steps={WORKSPACE_TOUR} onClose={tour.close} />}
       <UploadDialog jobId={jobId} sampleKey={job?.sample_key ?? null} open={upload} onOpenChange={setUpload} />
     </div>
