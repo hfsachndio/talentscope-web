@@ -12,7 +12,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <AppFrame>
         <div className="flex h-full flex-col">
           <AdminNav />
-          <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">{children}</div>
         </div>
       </AppFrame>
     </Suspense>

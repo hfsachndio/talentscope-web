@@ -176,7 +176,7 @@ function Workspace({ jobId }: { jobId: string }) {
               ))}
             </TabsList>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-6">
+          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-6">
             <TabsContent value="candidates" className="mt-0">
               {!candidates ? <Skeleton className="h-72" /> : candidates.length === 0 ? (
                 <EmptyCandidates onUpload={() => setUpload(true)} hasRubric={Boolean(rubric)} onRubric={() => start("rubric")} busy={busy} />
