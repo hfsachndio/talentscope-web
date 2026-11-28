@@ -21,7 +21,7 @@ jobs:
       # live Gemini runs: nightly, manual, or commits tagged [live]
       RUN_LIVE_AGENT: ${{ (github.event_name != 'push' || contains(github.event.head_commit.message, '[live]')) && '1' || '0' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Wait for the Vercel production deployment of this commit
         if: github.event_name == 'push'
         run: |
@@ -31,11 +31,11 @@ jobs:
             echo "waiting for deploy (live: ${sha:-none})…"; sleep 15
           done
           echo "deployment did not appear in 10 minutes" && exit 1
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: failure()
         with: { name: playwright-report, path: playwright-report, retention-days: 7 }
