@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       E2E_BASE_URL: https://talentscope-web.vercel.app
+      # live Gemini runs: nightly, manual, or commits tagged [live]
+      RUN_LIVE_AGENT: ${{ (github.event_name != 'push' || contains(github.event.head_commit.message, '[live]')) && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
       - name: Wait for the Vercel production deployment of this commit
