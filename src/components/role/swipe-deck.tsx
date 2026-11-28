@@ -67,7 +67,7 @@ export function SwipeDeck({ job, candidates, scorecards, flags, rubric, onOpen, 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null
-      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable || el.closest("[role=separator]"))) return
       // a visible sheet, dialog or the guide is open (closing ones linger with data-state=closed, and
       // pages Next keeps mounted for back navigation are hidden)
       const blocking = document.querySelectorAll<HTMLElement>('[role=dialog][data-state=open], [role=alertdialog][data-state=open], [aria-label^="Guide:"]')

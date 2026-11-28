@@ -10,6 +10,7 @@ import * as React from "react"
 import { toast } from "sonner"
 
 import { AgentConsole } from "@/components/agent/agent-console"
+import { ConsoleDock, useConsoleLayout } from "@/components/agent/console-dock"
 import { ConfirmDialog } from "@/components/app/confirm-dialog"
 import { GuideTour, WORKSPACE_TOUR, useTour } from "@/components/app/guide-tour"
 import { ThemeToggle } from "@/components/brand/theme-toggle"
@@ -54,7 +55,8 @@ function Workspace({ jobId }: { jobId: string }) {
   const [tab, setTab] = React.useState("candidates")
   const [open, setOpen] = React.useState<string | null>(null)
   const [upload, setUpload] = React.useState(false)
-  const [consoleOpen, setConsoleOpen] = React.useState(true)
+  const consoleLayout = useConsoleLayout()
+  const consoleMode = consoleLayout.layout.mode
   const [mobileConsole, setMobileConsole] = React.useState(false)
   const [confirmDelete, setConfirmDelete] = React.useState(false)
   useRefreshOnAgent(() => refreshJob(jobId))
@@ -142,7 +144,7 @@ function Workspace({ jobId }: { jobId: string }) {
                 </DropdownMenuContent>
               </DropdownMenu>
               <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileConsole(true)} aria-label="Open console"><PanelRightOpenIcon className="size-4" /></Button>
-              {!consoleOpen && <Button variant="ghost" size="icon" className="hidden lg:inline-flex" onClick={() => setConsoleOpen(true)} aria-label="Show console"><PanelRightOpenIcon className="size-4" /></Button>}
+              {consoleMode === "hidden" && <Button variant="ghost" size="icon" className="hidden lg:inline-flex" onClick={() => consoleLayout.update({ mode: "docked" })} aria-label="Show console" title="Show the agent console"><PanelRightOpenIcon className="size-4" /></Button>}
               <Button variant="ghost" size="icon" onClick={tour.start} aria-label="Show the guide" title="Show the guide"><CircleHelpIcon className="size-4" /></Button>
               <span className="hidden xl:block"><ThemeToggle /></span>
             </div>
@@ -193,7 +195,7 @@ function Workspace({ jobId }: { jobId: string }) {
         </Tabs>
       </div>
 
-      {consoleOpen && <aside data-tour="console" className="hidden w-[400px] shrink-0 border-l border-console-border lg:block xl:w-[440px]"><AgentConsole onClose={() => setConsoleOpen(false)} /></aside>}
+      <ConsoleDock {...consoleLayout} />
       <Sheet open={consoleSheetOpen} onOpenChange={(o) => { setMobileConsole(o); if (!o) setDismissedRun(view.startedAt) }}>
         <SheetContent side="right" className="w-full border-console-border bg-console p-0 sm:max-w-md lg:hidden">
           <SheetTitle className="sr-only">Agent console</SheetTitle>

@@ -2,7 +2,7 @@
 
 import {
   AlertTriangleIcon, BotIcon, CheckCircle2Icon, ChevronRightIcon, CircleDashedIcon, CircleIcon, CpuIcon,
-  Loader2Icon, PanelRightCloseIcon, SquareIcon, TerminalIcon, WrenchIcon, XCircleIcon, ZapIcon,
+  Loader2Icon, PanelRightCloseIcon, PanelRightIcon, PictureInPicture2Icon, SquareIcon, TerminalIcon, WrenchIcon, XCircleIcon, ZapIcon,
 } from "lucide-react"
 import * as React from "react"
 
@@ -22,7 +22,9 @@ const AGENT_COLORS: Record<string, string> = {
   "pool-researcher": "text-emerald-300",
 }
 
-export function AgentConsole({ onClose }: { onClose?: () => void }) {
+export function AgentConsole({ onClose, onPopOut, onDock, onHeaderPointerDown }: {
+  onClose?: () => void; onPopOut?: () => void; onDock?: () => void; onHeaderPointerDown?: (e: React.PointerEvent) => void
+}) {
   const { view, stop, busy } = useAgentRun()
   const scroller = React.useRef<HTMLDivElement>(null)
   const elapsed = useElapsed(view.status === "running" && !view.label.startsWith("Replay") ? view.startedAt : null)
@@ -34,7 +36,8 @@ export function AgentConsole({ onClose }: { onClose?: () => void }) {
 
   return (
     <div className="flex h-full flex-col bg-console text-console-foreground">
-      <div className={cn("flex h-12 shrink-0 items-center gap-2 border-b border-console-border px-3", !onClose && "pr-12")}>
+      <div onPointerDown={onHeaderPointerDown}
+           className={cn("flex h-12 shrink-0 items-center gap-2 border-b border-console-border px-3", !onClose && "pr-12", onHeaderPointerDown && "cursor-move select-none")}>
         <TerminalIcon className="size-4 text-teal-300" />
         <span className="text-sm font-medium">Agent console</span>
         <StatusPill status={view.status} />
@@ -44,8 +47,18 @@ export function AgentConsole({ onClose }: { onClose?: () => void }) {
               <SquareIcon className="size-3" />Stop
             </Button>
           )}
+          {onPopOut && (
+            <Button size="icon" variant="ghost" onClick={onPopOut} aria-label="Pop out the console" title="Pop out" className="size-7 text-console-muted hover:bg-white/5 hover:text-console-foreground">
+              <PictureInPicture2Icon className="size-4" />
+            </Button>
+          )}
+          {onDock && (
+            <Button size="icon" variant="ghost" onClick={onDock} aria-label="Dock the console" title="Dock to the side" className="size-7 text-console-muted hover:bg-white/5 hover:text-console-foreground">
+              <PanelRightIcon className="size-4" />
+            </Button>
+          )}
           {onClose && (
-            <Button size="icon" variant="ghost" onClick={onClose} aria-label="Hide console" className="size-7 text-console-muted hover:bg-white/5 hover:text-console-foreground">
+            <Button size="icon" variant="ghost" onClick={onClose} aria-label="Hide console" title="Hide" className="size-7 text-console-muted hover:bg-white/5 hover:text-console-foreground">
               <PanelRightCloseIcon className="size-4" />
             </Button>
           )}
