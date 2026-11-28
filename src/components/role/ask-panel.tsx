@@ -2,6 +2,7 @@
 import { BotIcon, Loader2Icon, RotateCcwIcon, SendIcon, UserIcon } from "lucide-react"
 import * as React from "react"
 
+import { Markdown } from "@/components/agent/markdown"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { useAgentRun } from "@/hooks/use-agent-run"
@@ -47,9 +48,9 @@ export function AskPanel() {
             <div className={cn("grid size-7 shrink-0 place-items-center rounded-full", m.role === "user" ? "bg-muted" : "bg-brand-soft text-brand")}>
               {m.role === "user" ? <UserIcon className="size-3.5" /> : <BotIcon className="size-3.5" />}
             </div>
-            <div className={cn("max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap",
+            <div className={cn("max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed", m.role === "user" && "whitespace-pre-wrap",
                                m.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted/60")}>
-              {m.text || (m.pending ? <span className="flex items-center gap-2 text-muted-foreground"><Loader2Icon className="size-3.5 animate-spin" />Working — watch the console</span> : "")}
+              {m.role === "assistant" && m.text ? <Markdown text={m.text} /> : m.text || (m.pending ? <span className="flex items-center gap-2 text-muted-foreground"><Loader2Icon className="size-3.5 animate-spin" />Working — watch the console</span> : "")}
             </div>
           </div>
         ))}

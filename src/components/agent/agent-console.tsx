@@ -7,6 +7,7 @@ import {
 import * as React from "react"
 
 import { ApprovalCard } from "@/components/agent/approval-card"
+import { Markdown } from "@/components/agent/markdown"
 import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -91,8 +92,8 @@ export function AgentConsole({ onClose }: { onClose?: () => void }) {
 
             {view.answer && (
               <Section title="Result">
-                <div className="rounded-md border border-console-border bg-white/[0.03] p-3 font-sans text-[13px] leading-relaxed whitespace-pre-wrap text-console-foreground">
-                  {view.answer}
+                <div className="rounded-md border border-console-border bg-white/[0.03] p-3 font-sans text-[13px] text-console-foreground">
+                  <Markdown text={view.answer} />
                   {view.status === "running" && <span className="ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 animate-pulse bg-teal-300" />}
                 </div>
               </Section>
