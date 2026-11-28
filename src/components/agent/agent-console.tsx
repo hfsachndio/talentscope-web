@@ -34,7 +34,7 @@ export function AgentConsole({ onClose }: { onClose?: () => void }) {
 
   return (
     <div className="flex h-full flex-col bg-console text-console-foreground">
-      <div className="flex h-12 shrink-0 items-center gap-2 border-b border-console-border px-3">
+      <div className={cn("flex h-12 shrink-0 items-center gap-2 border-b border-console-border px-3", !onClose && "pr-12")}>
         <TerminalIcon className="size-4 text-teal-300" />
         <span className="text-sm font-medium">Agent console</span>
         <StatusPill status={view.status} />
