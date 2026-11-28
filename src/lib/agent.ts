@@ -85,6 +85,8 @@ export const agent = {
   },
   loadSample: (role: string) =>
     api<{ job_id: string; created: boolean }>("/v1/samples/load", { method: "POST", body: JSON.stringify({ role }) }),
+  loadDemo: () =>
+    api<{ jobs: Record<string, string>; open: string; created: number }>("/v1/samples/demo", { method: "POST" }),
   reapplyKnockouts: (jobId: string) => api(`/v1/jobs/${jobId}/knockouts/apply`, { method: "POST" }),
   deleteJob: (jobId: string) => api(`/v1/jobs/${jobId}`, { method: "DELETE" }),
   usage: () => api<Usage>("/v1/usage"),

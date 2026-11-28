@@ -80,3 +80,28 @@ test("first-run guide walks through the workspace and can be reopened", async ({
   await page.getByRole("button", { name: "Show the guide" }).click()
   await expect(guide).toContainText("Welcome to TalentScope")
 })
+
+test("full demo workspace has a role at every step and swiping works without the model", async ({ page }) => {
+  await page.goto("/login")
+  await page.getByRole("button", { name: /Try it as a guest with sample CVs/ }).click()
+  await page.locator('[data-sample="demo"]').click()
+  await expect(page).toHaveURL(/\/app\/roles\/[0-9a-f-]+/, { timeout: 45_000 })
+  await expect(page.getByRole("heading", { name: "Customer Success Manager" })).toBeVisible()
+  for (const role of ["Primary School Teacher (Year 3)", "Senior Accountant", "Registered Nurse"]) {
+    await expect(page.getByRole("link", { name: new RegExp(role.replace(/[()]/g, "\\$&")) }).first()).toBeVisible()
+  }
+
+  await page.getByRole("tab", { name: /Shortlist/ }).click()
+  const card = page.getByTestId("swipe-card")
+  await expect(card).toContainText("Sara Mendes")
+  await expect(card).toContainText("Non negotiables")
+  await expect(page.getByTestId("swipe-deck")).toBeFocused()
+  await page.keyboard.press("ArrowRight")
+  await expect(card).not.toContainText("Sara Mendes")
+  await page.keyboard.press("z")
+  await expect(card).toContainText("Sara Mendes")
+
+  await page.getByRole("link", { name: /Registered Nurse/ }).first().click()
+  await page.getByRole("tab", { name: /Shortlist/ }).click()
+  await expect(page.getByText("Grace Okonkwo").first()).toBeVisible()
+})
