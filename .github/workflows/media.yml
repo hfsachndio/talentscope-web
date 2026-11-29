@@ -3,6 +3,10 @@ name: Media capture
 
 on:
   workflow_dispatch:
+    inputs:
+      script:
+        description: capture or demo
+        default: capture
 
 permissions:
   contents: write
@@ -18,11 +22,11 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - run: node scripts/media/capture.mjs
+      - run: node scripts/media/${{ inputs.script }}.mjs
       - name: Encode footage
         working-directory: media-out
         run: |
-          ffmpeg -v error -y -f concat -safe 0 -i frames.txt -vf "scale=1920:1080:flags=lanczos,fps=30,format=yuv420p" -c:v libx264 -preset slow -crf 16 raw.mp4
+          ffmpeg -v error -y -f concat -safe 0 -i frames.txt -vf "scale=1920:1080:flags=lanczos,fps=30,format=yuv420p" -c:v libx264 -preset slow -crf 17 raw.mp4
           rm -rf frames frames.txt
           ls -la . screenshots
       - name: Push to media-raw
