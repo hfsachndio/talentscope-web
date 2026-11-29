@@ -154,7 +154,10 @@ async function fill(region) {
   if (left > 0.5) await drift(left * 1000, region)
 }
 async function safe(name, fn) {
-  try { await fn() } catch (e) { console.log("step failed", name, String(e.message).split("\n")[0]) }
+  try { await fn() } catch (e) {
+    console.log("step failed", name, String(e.message).split("\n")[0], "at", page.url())
+    await page.screenshot({ path: path.join(OUT, `fail-${name}.jpg`), type: "jpeg", quality: 80 }).catch(() => {})
+  }
 }
 
 // ---------- recording ----------
@@ -182,7 +185,7 @@ await fill({ x: 300, y: 200, width: 900, height: 450 })
 scene("create")
 await safe("create", async () => {
   await click(page.getByRole("button", { name: /Start with your own role/ }).first())
-  await page.waitForURL(/\/app$/, { timeout: 60_000 })
+  await page.waitForURL((u) => new URL(u).pathname.startsWith("/app"), { timeout: 90_000 })
   await sleep(1400)
   await click(page.getByRole("link", { name: /Create a role|New role/ }).first())
   await page.waitForURL(/roles\/new/)
@@ -317,7 +320,7 @@ scene("ask")
 await safe("ask", async () => {
   await click(page.getByRole("tab", { name: "Ask the agent" }))
   await sleep(900)
-  const box = page.getByRole("textbox").last()
+  const box = page.getByPlaceholder(/Ask about/).first()
   await click(box); await type("Who has the strongest group consolidation experience?")
   await sleep(500); await page.keyboard.press("Enter")
   await sleep(2500)

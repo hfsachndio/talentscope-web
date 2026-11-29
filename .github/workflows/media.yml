@@ -28,7 +28,7 @@ jobs:
         run: |
           ffmpeg -v error -y -f concat -safe 0 -i frames.txt -vf "scale=1920:1080:flags=lanczos,fps=30,format=yuv420p" -c:v libx264 -preset slow -crf 17 raw.mp4
           rm -rf frames frames.txt
-          ls -la . screenshots
+          ls -la .
       - name: Push to media-raw
         working-directory: media-out
         run: |
