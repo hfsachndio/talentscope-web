@@ -102,8 +102,8 @@ async function moveTo(x, y, { speed = 1 } = {}) {
   cur.x = x; cur.y = y
 }
 async function boxOf(loc) {
-  await loc.scrollIntoViewIfNeeded().catch(() => {})
-  const b = await loc.boundingBox()
+  await loc.scrollIntoViewIfNeeded({ timeout: 4000 }).catch(() => {})
+  const b = await loc.boundingBox({ timeout: 8000 })
   if (!b) throw new Error("no box")
   return b
 }
@@ -146,6 +146,25 @@ async function waitFor(fn) {
   await fn()
   const t1 = now()
   waits.push({ start: t0, end: t1, scene: sceneName }); sceneWait += t1 - t0
+}
+async function closeSheets() {
+  for (let i = 0; i < 3; i++) {
+    const d = page.getByRole("dialog")
+    if (!(await d.count())) return
+    await page.keyboard.press("Escape"); await sleep(700)
+    if (await d.count()) {
+      const x = d.last().getByRole("button", { name: /close/i }).first()
+      if (await x.count()) await click(x).catch(() => {})
+      await sleep(500)
+    }
+  }
+}
+async function seeIf(loc, pause) {
+  const l = loc.first()
+  if (!(await l.isVisible().catch(() => false))) {
+    await l.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {})
+  }
+  if (await l.isVisible().catch(() => false)) await point(l, { pause }).catch(() => {})
 }
 function scene(name) { sceneName = name; sceneStart = now(); sceneWait = 0; marks.push({ name, t: sceneStart }); console.log("scene", name) }
 async function fill(region) {
@@ -201,7 +220,7 @@ await safe("create", async () => {
   await sleep(700)
   await fill({ x: 400, y: 250, width: 700, height: 450 })
   await click(page.getByRole("button", { name: "Create role" }))
-  await page.waitForURL(/\/app\/roles\/[0-9a-f-]{36}$/)
+  await page.waitForURL((u) => /\/app\/roles\/[0-9a-f-]{36}$/.test(new URL(u).pathname), { timeout: 60_000 })
   await page.getByRole("heading", { name: /Senior Accountant/ }).waitFor()
   await sleep(1200)
 })
@@ -289,19 +308,21 @@ await safe("scorecard", async () => {
   await moveTo(b.x + b.width * 0.5, b.y + b.height * 0.55, { speed: 0.6 })
   await scroll(700, { ms: 2600 }); await sleep(1800)
   await scroll(900, { ms: 2600 }); await sleep(1500)
-  const fr = page.getByText("Fairness receipt").first()
-  await fr.scrollIntoViewIfNeeded(); await point(fr, { pause: [1600, 2200] })
-  await page.keyboard.press("Escape"); await sleep(900)
+  await seeIf(sheet.getByText("Fairness receipt"), [1600, 2200])
+  await closeSheets(); await sleep(400)
   await click(page.locator("tbody tr").filter({ hasText: "James" }).first())
   await sleep(1500)
-  const flags = page.getByText(/red flag/i).first()
-  if (await flags.count()) { await flags.scrollIntoViewIfNeeded(); await point(flags, { pause: [1500, 2000] }) }
-  await page.keyboard.press("Escape"); await sleep(700)
+  const js = page.getByRole("dialog").last()
+  const jb = await js.boundingBox().catch(() => null)
+  if (jb) { await moveTo(jb.x + jb.width * 0.5, jb.y + jb.height * 0.5, { speed: 0.6 }); await scroll(500, { ms: 2000 }); await sleep(1200) }
+  await seeIf(js.getByText(/red flag/i), [1500, 2000])
 })
+await closeSheets()
 await fill({ x: 350, y: 280, width: 700, height: 260 })
 
 scene("swipe")
 await safe("swipe", async () => {
+  await closeSheets()
   await click(page.getByRole("tab", { name: /Shortlist/ }))
   const card = page.getByTestId("swipe-card")
   await card.waitFor(); await sleep(1300)
@@ -318,6 +339,7 @@ await fill({ x: 400, y: 250, width: 600, height: 400 })
 
 scene("ask")
 await safe("ask", async () => {
+  await closeSheets()
   await click(page.getByRole("tab", { name: "Ask the agent" }))
   await sleep(900)
   const box = page.getByPlaceholder(/Ask about/).first()
@@ -334,7 +356,13 @@ await safe("ask", async () => {
   await sleep(1500)
   await click(page.getByRole("button", { name: "Edit", exact: true }).first())
   await sleep(800)
-  const body = page.locator("textarea").last()
+  const ph = await box.elementHandle()
+  const tas = page.locator("textarea")
+  let body = tas.first()
+  for (let i = 0; i < await tas.count(); i++) {
+    const t = tas.nth(i)
+    if (ph && await t.evaluate((el, b) => el !== b, ph) && await t.isVisible()) { body = t; break }
+  }
   await click(body); await page.keyboard.press("End"); await page.keyboard.press("Control+End")
   await type(" Looking forward to speaking with you.", { fast: true })
   await sleep(700)
@@ -345,14 +373,14 @@ await safe("ask", async () => {
   await sleep(800)
   await click(page.locator("tbody tr").filter({ hasText: "Wei" }).first())
   await sleep(1300)
-  const ae = page.getByText("Approved emails").first()
-  if (await ae.count()) { await ae.scrollIntoViewIfNeeded(); await point(ae, { pause: [1800, 2400] }) }
-  await page.keyboard.press("Escape"); await sleep(600)
+  await seeIf(page.getByRole("dialog").last().getByText("Approved emails"), [1800, 2400])
 })
+await closeSheets()
 await fill({ x: 380, y: 250, width: 600, height: 350 })
 
 scene("memory")
 await safe("memory", async () => {
+  await closeSheets()
   await click(page.getByRole("link", { name: "Hiring memory" }))
   await page.waitForURL(/\/app\/memory/); await sleep(1200)
   await click(page.getByPlaceholder(/We value candidates/))
