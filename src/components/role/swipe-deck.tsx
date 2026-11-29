@@ -92,13 +92,13 @@ export function SwipeDeck({ job, candidates, scorecards, flags, rubric, onOpen, 
   }, [top, history.length, decide, undo, onOpen])
 
   return (
-    <div ref={root} tabIndex={-1} data-testid="swipe-deck" className="mx-auto flex max-w-2xl flex-col items-center outline-none">
+    <div ref={root} tabIndex={-1} data-testid="swipe-deck" className="@container mx-auto flex max-w-2xl flex-col items-center outline-none">
       <div className="mb-3 flex w-full items-center justify-between text-xs text-muted-foreground">
         <span>{deck.length ? `${deck.length} to review` : "Queue empty"}</span>
-        <span className="hidden sm:inline">← reject · → shortlist · Z undo · Enter opens the scorecard</span>
+        <span className="hidden @lg:inline">← reject · → shortlist · Z undo · Enter opens the scorecard</span>
       </div>
 
-      <div className="relative h-[400px] w-full sm:h-[330px]">
+      <div className="relative h-[400px] w-full @lg:h-[330px]">
         {deck.length === 0 ? (
           <EmptyDeck unscreened={unscreened} onScreen={onScreen} canScreen={canScreen} shortlisted={shortlisted.length} jobId={job.id} />
         ) : (
@@ -124,7 +124,7 @@ export function SwipeDeck({ job, candidates, scorecards, flags, rubric, onOpen, 
                 className="size-14 rounded-full border-success/40 text-success hover:bg-success/10 hover:text-success"><HeartIcon className="size-6" /></Button>
       </div>
 
-      <div className="mt-6 grid w-full gap-3 sm:grid-cols-2">
+      <div className="mt-6 grid w-full gap-3 @lg:grid-cols-2">
         <Tally title="Shortlisted" tone="success" people={shortlisted} onOpen={onOpen} />
         <Tally title="Rejected" tone="danger" people={rejected} onOpen={onOpen} />
       </div>
@@ -219,7 +219,7 @@ function SwipeCard({ c, depth, job, rubric, sc, flags, leaving, onDecide, onOpen
 
       <div className="mt-3 flex-1 px-5">
         <div className="mb-1.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Non negotiables</div>
-        <ul className="grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-x-4 gap-y-1 text-sm @lg:grid-cols-2">
           {[...knock, ...musts].slice(0, 6).map((k) => <Req key={k.label} status={k.status} label={k.label} detail={k.detail} />)}
           {knock.length + musts.length === 0 && <li className="text-xs text-muted-foreground">No hard requirements or must haves set.</li>}
         </ul>

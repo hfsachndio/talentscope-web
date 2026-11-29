@@ -53,7 +53,8 @@ export function RubricPanel({ job, rubric }: { job: Job; rubric: Rubric | null |
   }
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="@container">
+    <div className="grid gap-6 @5xl:grid-cols-[minmax(0,1fr)_340px]">
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
           <div>
@@ -70,11 +71,11 @@ export function RubricPanel({ job, rubric }: { job: Job; rubric: Rubric | null |
             {dirty && <Button size="sm" onClick={saveRubric} disabled={saving}><SaveIcon className="size-4" />Save v{(rubric?.version ?? 0) + 1}</Button>}
           </div>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent className="@container space-y-3">
           {rows.length === 0 && <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">No rubric yet. Let the rubric builder subagent draft one from the job description.</div>}
           {rows.map((r, i) => (
-            <div key={i} className="grid gap-3 rounded-lg border p-3 md:grid-cols-[1fr_150px_150px_auto]">
-              <div className="space-y-1.5">
+            <div key={i} className="grid gap-3 rounded-lg border p-3 @2xl:grid-cols-[minmax(0,1fr)_150px_150px_auto]">
+              <div className="min-w-0 space-y-1.5">
                 <Input value={r.name} onChange={(e) => update(i, { name: e.target.value })} className="h-8 font-medium" />
                 <Textarea value={r.description} onChange={(e) => update(i, { description: e.target.value })} rows={2} className="min-h-0 text-sm" />
                 {r.signals && r.signals.length > 0 && <div className="flex flex-wrap gap-1">{r.signals.map((s) => <Badge key={s} variant="secondary" className="font-normal">{s}</Badge>)}</div>}
@@ -117,6 +118,7 @@ export function RubricPanel({ job, rubric }: { job: Job; rubric: Rubric | null |
           <CardContent><p className="max-h-72 overflow-y-auto text-sm whitespace-pre-wrap text-muted-foreground">{job.description}</p></CardContent>
         </Card>
       </div>
+    </div>
     </div>
   )
 }

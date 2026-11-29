@@ -109,7 +109,7 @@ function Workspace({ jobId }: { jobId: string }) {
 
   return (
     <div className="flex h-full">
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="@container flex min-w-0 flex-1 flex-col">
         <div className="border-b px-6 pt-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
@@ -124,7 +124,7 @@ function Workspace({ jobId }: { jobId: string }) {
               ) : <Skeleton className="h-10 w-64" />}
             </div>
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={() => setUpload(true)}><UploadIcon className="size-4" /><span className="hidden sm:inline">Upload CVs</span></Button>
+              <Button variant="outline" size="sm" onClick={() => setUpload(true)}><UploadIcon className="size-4" /><span className="hidden @md:inline">Upload CVs</span></Button>
               <Button size="sm" data-tour="primary" onClick={primary.run} disabled={busy || !job} className="bg-brand text-brand-foreground hover:bg-brand/90">
                 {busy ? <Loader2Icon className="size-4 animate-spin" /> : <primary.icon className="size-4" />}{primary.label}
               </Button>
@@ -142,7 +142,7 @@ function Workspace({ jobId }: { jobId: string }) {
               <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileConsole(true)} aria-label="Open console"><PanelRightOpenIcon className="size-4" /></Button>
               {consoleMode === "hidden" && <Button variant="ghost" size="icon" className="hidden lg:inline-flex" onClick={() => consoleLayout.update({ mode: "docked" })} aria-label="Show console" title="Show the agent console"><PanelRightOpenIcon className="size-4" /></Button>}
               <Button variant="ghost" size="icon" onClick={tour.start} aria-label="Show the guide" title="Show the guide"><CircleHelpIcon className="size-4" /></Button>
-              <span className="hidden xl:block"><ThemeToggle /></span>
+              <span className="hidden @4xl:block"><ThemeToggle /></span>
             </div>
           </div>
           <ol className="mt-4 flex items-center gap-1 overflow-x-auto pb-3 text-xs">
